@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Color Culler</title>
+<style>
+:root{--bg:#e8e6e1;--panel:#f7f6f3;--ink:#222;--muted:#5b5954;--edge:#d3d0c8;--acc:#b3361e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{padding:16px 20px 2px}
+h1{font-size:21px;margin:0;font-weight:650}
+h1 span{font-weight:400;color:var(--muted);font-size:16px}
+header p{margin:4px 0 0;color:var(--muted);max-width:78ch}
+main{display:grid;grid-template-columns:minmax(290px,350px) minmax(340px,1fr) minmax(270px,330px);gap:16px;padding:12px 20px 18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;min-width:0}
+.panel h2{font-size:15px;margin:0 0 8px;font-weight:650}
+.panel h3{font-size:14px;margin:14px 0 6px;font-weight:650}
+svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#wheel,#board{touch-action:none}
+#board{max-width:640px;margin:0 auto}
+#board:focus-visible,#wheel:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px}
+button{font:inherit;font-size:14px;line-height:1.2;padding:6px 10px;border:1px solid #9b978f;background:#fff;border-radius:6px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f0eee9}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:#2b2b2b;color:#fff;border-color:#2b2b2b}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.lbl{font-size:13px;color:var(--muted);margin-right:2px}
+.hint{font-size:13px;color:var(--muted)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.legend button{display:flex;align-items:center;gap:7px;text-align:left;padding:5px 8px}
+.legend svg{width:20px;height:20px;flex:none}
+#readout{margin-top:10px;min-height:64px}
+.res{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--edge)}
+.res b{font-weight:650}
+.res svg{width:18px;height:18px;display:inline-block;flex:none}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600}
+.chip i{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25)}
+.pad{display:grid;grid-template-columns:repeat(3,36px);gap:4px}
+.pad button{padding:5px 0;width:36px}
+.ctlgrid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin-top:8px}
+.ctlcol{display:flex;flex-direction:column;gap:6px}
+.tray{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.tray button{display:flex;align-items:center;gap:5px;padding:4px 8px;font-weight:600;font-size:13px}
+.tray button i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.25)}
+.tray button.on{background:#ecebe6}
+.tray button.on::after{content:"●";font-size:9px;color:var(--acc)}
+.strip{display:flex;height:64px;border-radius:6px;overflow:hidden;border:1px solid var(--edge);background:#f3f3f3}
+.strip div{flex:1}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+ul.sw{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px}
+ul.sw li{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center}
+ul.sw li.empty{display:block}
+ul.sw li i{width:40px;height:30px;border-radius:4px;border:1px solid rgba(0,0,0,.18)}
+ul.sw li small{display:block;color:var(--muted);font-size:12px}
+ul.sw li button{font-family:Consolas,"Courier New",monospace;font-size:12.5px;padding:3px 6px}
+.kept{display:grid;gap:8px}
+.kept .k{display:grid;grid-template-columns:1fr auto auto;gap:5px;align-items:center}
+.kept .ks{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--edge)}
+.kept .ks div{flex:1}
+.kept button{padding:3px 7px;font-size:12.5px}
+#status{font-size:13px;color:var(--acc);min-height:1.2em}
+footer{padding:0 20px 22px;color:var(--muted);font-size:13px;max-width:110ch}
+#selftest{display:none;margin:10px 20px;padding:10px 12px;background:#111;color:#e8e8e8;font:12.5px/1.35 Consolas,monospace;white-space:pre-wrap;border-radius:8px}
+@media (max-width:1180px){main{grid-template-columns:minmax(280px,340px) 1fr}#schemePanel{grid-column:1/-1}}
+@media (max-width:760px){main{grid-template-columns:1fr;padding:10px 16px}header{padding:14px 16px 0}footer{padding:0 16px 20px}.legend{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>New Color Culler <span>· a digital study of Edith Jean Blanc Miller's eleven-hue kit</span></h1>
+  <p>Turn the wheel until a symbol lines up with the hues, put those hue cards on the board, then slide the grill. Every position of the grill shows one colour scheme.</p>
+</header>
+<pre id="selftest" aria-live="polite"></pre>
+<main>
+  <section class="panel" id="wheelPanel" aria-labelledby="h-wheel">
+    <h2 id="h-wheel">1 · The wheel</h2>
+    <svg id="wheel" viewBox="-218 -218 436 436" tabindex="0" role="group" aria-label="Eleven-hue wheel. Drag the disc, or use the Turn buttons. Left and right arrow keys turn it."></svg>
+    <div class="row">
+      <button id="turnL" aria-label="Turn the disc to the previous symbol">◀ Turn</button>
+      <button id="turnR" aria-label="Turn the disc to the next symbol">Turn ▶</button>
+      <span class="hint">or drag the disc · click a hue to make it the key</span>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="readout" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="boardPanel" aria-labelledby="h-board">
+    <h2 id="h-board">2 · The board and the grill</h2>
+    <svg id="board" viewBox="-206 -206 412 412" tabindex="0" role="group" aria-label="Board with six card slots and a grey hexagon, under a grill with fourteen windows. Arrow keys and Q, E, Z, C move the grill; R rotates it; F turns it over; G lifts or lays it."></svg>
+    <div class="ctlgrid">
+      <div class="ctlcol">
+        <span class="lbl">Grill</span>
+        <div class="row" style="margin:0">
+          <button id="gToggle" aria-pressed="true">Grill on</button>
+          <button id="gCentre">Centre</button>
+        </div>
+        <div class="row" style="margin:0">
+          <button id="gRotL" aria-label="Rotate the grill 60 degrees anticlockwise">⟲</button>
+          <button id="gRotR" aria-label="Rotate the grill 60 degrees clockwise">⟳</button>
+          <button id="gFlip" aria-pressed="false">Turn over</button>
+        </div>
+      </div>
+      <div class="ctlcol">
+        <span class="lbl">Slide</span>
+        <div class="pad" id="pad"></div>
+      </div>
+      <div class="ctlcol">
+        <span class="lbl">Card slot</span>
+        <div class="row" style="margin:0" id="slots"></div>
+        <div class="row" style="margin:0">
+          <button id="cTurn">Turn card</button>
+          <button id="cOver">Turn over</button>
+          <button id="cRemove">Remove</button>
+          <button id="cClear">Clear board</button>
+        </div>
+      </div>
+    </div>
+    <span class="lbl" style="display:block;margin-top:10px">Hue cards (click one to put it in the chosen slot)</span>
+    <div class="tray" id="tray"></div>
+  </section>
+
+  <section class="panel" id="schemePanel" aria-labelledby="h-scheme">
+    <h2 id="h-scheme">3 · Through the windows</h2>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <div id="count" class="hint" style="margin-top:6px"></div>
+    <ul class="sw" id="swatches"></ul>
+    <div class="row">
+      <button id="keep">Keep this scheme</button>
+      <button id="copy">Copy hex codes</button>
+    </div>
+    <div id="status" aria-live="polite"></div>
+    <h3>Kept schemes</h3>
+    <div class="kept" id="kept"></div>
+  </section>
+</main>
+<footer>
+  Colours: Ostwald mixtures of full colour, white and black, with Ostwald's own white steps a c g l p (89, 56, 22, 8.9 and 3.5 %), fitted to photos of the kit (the printing looks like a modern reproduction). R, RO, YO, Y, G, BG, T and B come from photographed cards; YG, P and RP are estimated from the photographed wheel. Hover a swatch for its Ostwald notation (white letter, black letter). A screen shows light, not ink on card, so treat the colours as close relatives of the printed ones.
+</footer>
+<script>
+'use strict';
+// ---------- data ----------
+const PAL={"R":{"10":"#fac8d1","20":"#ff8ba5","21":"#d08695","30":"#ff6990","31":"#d35f7c","32":"#895963","40":"#ff5686","41":"#d5476f","42":"#8c3e51","43":"#5b3b41"},"RO":{"10":"#ffd2cd","20":"#ffaea3","21":"#d9958d","30":"#ff9e8d","31":"#e07c6d","32":"#90635e","40":"#ff9683","41":"#e36f5c","42":"#955148","43":"#60413e"},"YO":{"10":"#fcdbca","20":"#ffc299","21":"#d2a58a","30":"#ffb881","31":"#d79666","32":"#8b6d5c","40":"#ffb374","41":"#d98f52","42":"#8e6343","43":"#5d493d"},"Y":{"10":"#f7eec4","20":"#fbe97d","21":"#cbc080","30":"#fce74b","31":"#cebd50","32":"#867e55","40":"#fde620","41":"#cebc2c","42":"#887d35","43":"#5a5438"},"YG":{"10":"#cce3cc","20":"#97d195","21":"#8db08d","30":"#7ac978","31":"#6ea66c","32":"#5e745d","40":"#6cc669","41":"#5ca25a","42":"#486e47","43":"#3e4d3e"},"G":{"10":"#c5dcd4","20":"#81c2ae","21":"#82a79a","30":"#55b79b","31":"#569985","32":"#576e66","40":"#36b293","41":"#37937a","42":"#396557","43":"#394944"},"BG":{"10":"#c1dcde","20":"#72c0c5","21":"#7aa6a9","30":"#2db5bb","31":"#42979b","32":"#526e70","40":"#00adb3","41":"#009095","42":"#2c6366","43":"#36494a"},"T":{"10":"#bdcce2","20":"#5e96cf","21":"#728daf","30":"#0079b3","31":"#206ca5","32":"#4c5e73","40":"#00688e","41":"#005a81","42":"#19476c","43":"#323e4d"},"B":{"10":"#c2c7e2","20":"#7489d0","21":"#7b86af","30":"#3362c8","31":"#445ea6","32":"#525974","40":"#0054a3","41":"#0345a2","42":"#2e3e6d","43":"#363b4d"},"P":{"10":"#c7c5d9","20":"#8680b9","21":"#8481a1","30":"#5d52ab","31":"#5b5490","32":"#58566b","40":"#4330a4","41":"#403488","42":"#3c385f","43":"#3a3947"},"RP":{"10":"#e1c5db","20":"#cc81bf","21":"#ad82a5","30":"#c453b3","31":"#a25596","32":"#72566d","40":"#c033ad","41":"#9e368f","42":"#6b3862","43":"#4c3948"}};
+const NEUTRAL=["#f2f2f2","#dbdbdb","#c5c5c5","#909090","#696969","#434343"];
+const NEUT_LET=["a","b","c","f","i","n"], NEUT_W=[.89,.71,.56,.28,.14,.056];
+const PAPER="#f3f3f3", ACC="#b3361e";
+const HUES=["R","RO","YO","Y","YG","G","BG","T","B","P","RP"];
+const NAMES={R:"red",RO:"red-orange",YO:"yellow-orange",Y:"yellow",YG:"yellow-green",G:"green",BG:"blue-green",T:"turquoise",B:"blue",P:"purple",RP:"red-purple"};
+const WV=[.89,.56,.22,.089,.035], LET="acglp";
+const CELLS=[]; for(let x=1;x<=4;x++) for(let y=0;y<x;y++) CELLS.push([x,y]);
+const pct=v=>(Math.round(v*1000)/10).toString().replace(/\.0$/,"")+" %";
+
+// ---------- lattice (axial q,s; columns vertical) ----------
+const S3=Math.sqrt(3), D=30, RB=6.0*D, RG=5.75*D;
+const xy=(q,s)=>[q*S3/2*D,(s+q/2)*D];
+const rot=(p,k)=>{k=((k%6)+6)%6;let q=p[0],s=p[1];for(let i=0;i<k;i++){const nq=-s,ns=q+s;q=nq;s=ns;}return [q,s];};
+const mir=p=>[-p[0],p[1]+p[0]];
+const key=(q,s)=>Math.round(q)+","+Math.round(s);
+const f2=v=>(Math.round(v*100)/100).toString();
+const hexPts=(cx,cy,r)=>{const a=[];for(let i=0;i<6;i++){const t=(-90+60*i)*Math.PI/180;a.push(f2(cx+r*Math.cos(t))+","+f2(cy+r*Math.sin(t)));}return a.join(" ");};
+const ptsStr=P=>P.map(p=>f2(p[0])+","+f2(p[1])).join(" ");
+function cubeRound(q,s){let x=q,z=s,y=-q-s;let rx=Math.round(x),ry=Math.round(y),rz=Math.round(z);const dx=Math.abs(rx-x),dy=Math.abs(ry-y),dz=Math.abs(rz-z);if(dx>dy&&dx>dz)rx=-ry-rz;else if(dy<=dz)rz=-rx-ry;return [rx,rz];}
+
+// Card slots: the left slot, turned in 60-degree steps (clockwise on screen).
+const BASE_TRI=[[-1,.5],[-5.5,.5],[-5.5,5]];   // tips near corners A (apex, toward centre), B, C
+const BASE_COR=[[-2,1],[-5,1],[-5,4]];          // corner cells A, B, C
+const SLOT_NAMES=["left","upper left","upper right","right","lower right","lower left"];
+const SLOT_ARROWS=["◀","◤","◥","▶","◢","◣"];
+function blunt(V,P,h){
+  const g=[(V[0][0]+V[1][0]+V[2][0])/3,(V[0][1]+V[1][1]+V[2][1])/3], out=[];
+  for(let i=0;i<3;i++){
+    const vi=V[i],pi=P[i];let u=[vi[0]-g[0],vi[1]-g[1]];const L=Math.hypot(u[0],u[1]);u=[u[0]/L,u[1]/L];
+    const base=(vi[0]-pi[0])*u[0]+(vi[1]-pi[1])*u[1];
+    for(const j of [(i+2)%3,(i+1)%3]){const dv=[V[j][0]-vi[0],V[j][1]-vi[1]];const t=(h-base)/(dv[0]*u[0]+dv[1]*u[1]);out.push([vi[0]+t*dv[0],vi[1]+t*dv[1]]);}
+  }
+  return out;
+}
+const SLOTS=[0,1,2,3,4,5].map(k=>{
+  const tri=BASE_TRI.map(p=>xy(...rot(p,k)));
+  const cor=BASE_COR.map(p=>rot(p,k).map(Math.round));
+  const card=blunt(tri,cor.map(p=>xy(...p)),0.433*D);
+  const g=[(tri[0][0]+tri[1][0]+tri[2][0])/3,(tri[0][1]+tri[1][1]+tri[2][1])/3];
+  const hole=card.map(p=>[g[0]+(p[0]-g[0])*1.07,g[1]+(p[1]-g[1])*1.07]);
+  return {cor,card,hole,g};
+});
+// roles: [pure, tint, shade] -> corner index. First three keep the printed side up; last three are turned over.
+const PERMS=[[0,1,2],[1,2,0],[2,0,1],[0,2,1],[2,1,0],[1,0,2]];
+const permIndex=P=>PERMS.findIndex(q=>q[0]===P[0]&&q[1]===P[1]&&q[2]===P[2]);
+const RING=[[0,-1],[1,-1],[1,0],[0,1],[-1,1],[-1,0]];   // neutral hexagon, light (top) clockwise to black
+const WIN=[[0,-4],[-2,-2],[1,-2],[3,-3],[-2,0],[0,0],[-3,2],[3,-1],[-1,2],[-3,4],[1,2],[3,1],[-1,5],[0,4]]; // last two = the double window
+
+// ---------- state ----------
+let board=[{hue:"R",perm:2},null,{hue:"BG",perm:2},null,{hue:"G",perm:4},{hue:"T",perm:0}];
+let grill={on:true,q:0,s:0,r:0,f:false};
+let sel=0;
+let WORLD=new Map();
+
+function cardCells(k){
+  const c=board[k]; if(!c) return [];
+  const P=PERMS[c.perm], C=SLOTS[k].cor;
+  return CELLS.map(([x,y])=>{const t=4-x,p=x-1-y,s=y;
+    const q=(p*C[P[0]][0]+t*C[P[1]][0]+s*C[P[2]][0])/3, r=(p*C[P[0]][1]+t*C[P[1]][1]+s*C[P[2]][1])/3;
+    return {kind:"card",q:Math.round(q),s:Math.round(r),x,y,hue:c.hue,hex:PAL[c.hue][""+x+y],slot:k};});
+}
+function buildWorld(){
+  WORLD=new Map();
+  RING.forEach((p,i)=>WORLD.set(key(p[0],p[1]),{kind:"grey",q:p[0],s:p[1],i,hex:NEUTRAL[i]}));
+  for(let k=0;k<6;k++) for(const c of cardCells(k)) WORLD.set(key(c.q,c.s),c);
+}
+function winWorld(w){let p=grill.f?mir(w):w;p=rot(p,grill.r);return [Math.round(p[0])+grill.q,Math.round(p[1])+grill.s];}
+function visible(){
+  if(!grill.on) return [];
+  const out=[];
+  WIN.forEach((w,i)=>{const [q,s]=winWorld(w);const e=WORLD.get(key(q,s));if(e) out.push(Object.assign({win:i},e));});
+  return out;
+}
+function describe(e){
+  if(e.kind==="grey") return {name:"grey "+NEUT_LET[e.i],detail:"neutral, "+pct(NEUT_W[e.i])+" white"};
+  return {name:e.hue+" · "+LET[e.x]+LET[e.y],detail:NAMES[e.hue]+": white "+pct(WV[e.x])+", black "+pct(1-WV[e.y])+", colour "+pct(WV[e.y]-WV[e.x])};
+}
+
+// ---------- board drawing ----------
+const boardSvg=document.getElementById("board");
+function linesPath(){
+  let d="";
+  for(let c=-12.5;c<=12.5;c+=1){
+    const seg=(a,b)=>{const p=xy(...a),q=xy(...b);d+="M"+f2(p[0])+" "+f2(p[1])+"L"+f2(q[0])+" "+f2(q[1]);};
+    seg([c,-16],[c,16]); seg([-16,c],[16,c]); seg([-16,c+16],[16,c-16]);
+  }
+  return d;
+}
+const LINES=linesPath();
+function drawBoard(){
+  let h='<defs><filter id="gshadow" x="-15%" y="-15%" width="130%" height="130%"><feDropShadow dx="1.4" dy="2.4" stdDeviation="2.2" flood-color="#000" flood-opacity=".33"/></filter>';
+  h+='<clipPath id="cardsClip">'+board.map((c,k)=>c?'<polygon points="'+ptsStr(SLOTS[k].card)+'"/>':"").join("")+'</clipPath></defs>';
+  h+='<polygon points="'+hexPts(0,0,RB)+'" fill="#fbfbf9" stroke="#86837d" stroke-width="1.3"/>';
+  SLOTS.forEach((sl,k)=>{h+='<polygon class="slot" data-slot="'+k+'" points="'+ptsStr(sl.hole)+'" fill="#c8cbd7" stroke="#9497a4" stroke-width=".8"/>';});
+  board.forEach((c,k)=>{if(c) h+='<polygon class="slot" data-slot="'+k+'" points="'+ptsStr(SLOTS[k].card)+'" fill="'+PAPER+'" stroke="#3c3c3c" stroke-width=".9"/>';});
+  if(board.some(Boolean)) h+='<path d="'+LINES+'" stroke="#6f6f6f" stroke-width=".65" fill="none" clip-path="url(#cardsClip)" pointer-events="none"/>';
+  board.forEach((c,k)=>{for(const e of cardCells(k)){const [x,y]=xy(e.q,e.s);const ds=describe(e);
+    h+='<polygon class="slot" data-slot="'+k+'" points="'+hexPts(x,y,.3*D)+'" fill="'+e.hex+'"><title>'+ds.name+" — "+ds.detail+'</title></polygon>';}});
+  h+='<polygon points="'+hexPts(0,0,1.45*D)+'" fill="'+PAPER+'" stroke="#3c3c3c" stroke-width=".9"/>';
+  RING.forEach((p,i)=>{const [x,y]=xy(...p);h+='<polygon points="'+hexPts(x,y,.3*D)+'" fill="'+NEUTRAL[i]+'" stroke="'+(i===0?"#bdbdbd":"none")+'" stroke-width=".6"><title>grey '+NEUT_LET[i]+" — "+pct(NEUT_W[i])+' white</title></polygon>';});
+  if(!grill.on) h+='<polygon points="'+ptsStr(SLOTS[sel].hole)+'" fill="none" stroke="'+ACC+'" stroke-width="2.6" stroke-dasharray="7 4" pointer-events="none"/>';
+  if(grill.on) h+=grillSvg();
+  boardSvg.innerHTML=h;
+}
+function grillSvg(){
+  const [X,Y]=xy(grill.q,grill.s);
+  const wins=WIN.map(w=>xy(...w));
+  const holes=wins.map((p,i)=>'<polygon points="'+hexPts(p[0],p[1],(i>=12?.56:.5)*D)+'"/>').join("");
+  const tx=-.3*D,ty=-RG+.55*D;
+  return '<g id="grill" transform="translate('+f2(X)+","+f2(Y)+") rotate("+60*grill.r+") scale("+(grill.f?-1:1)+',1)" style="cursor:grab">'+
+    '<defs><mask id="gmask" maskUnits="userSpaceOnUse" x="-260" y="-260" width="520" height="520"><rect x="-260" y="-260" width="520" height="520" fill="#fff"/><g fill="#000">'+holes+'</g></mask></defs>'+
+    '<g filter="url(#gshadow)"><polygon points="'+hexPts(0,0,RG)+'" fill="#fafaf8" stroke="#8d8b86" stroke-width="1" mask="url(#gmask)"/></g>'+
+    '<g mask="url(#gmask)" fill="none" stroke="#6d6b67" stroke-width="1.5">'+holes+'</g>'+
+    '<g transform="translate('+f2(tx)+","+f2(ty)+')" fill="none" stroke="#555" stroke-width="1.4"><path d="M-6 -6H6M0 -6V7"/><circle cx="11" cy="5" r="2.2"/></g>'+
+    '</g>';
+}
+
+// ---------- wheel ----------
+const wheelSvg=document.getElementById("wheel");
+const STEP=360/11;
+const FAM=[
+  {id:"near",name:"Near complements",sym:"bar",marks:[.61,6.61]},
+  {id:"split",name:"Split complement",sym:"open",marks:[10.61,4.61,5.61]},
+  {id:"triad",name:"Triad",sym:"tri",marks:[2.28,6.28,10.28]},
+  {id:"anal",name:"Analogous",sym:"star",marks:[7.28,8.28,9.28]},
+  {id:"tetrad",name:"Tetrad",sym:"square",marks:[1.83,3.83,6.83,9.83]},
+  {id:"four",name:"Four / seven",sym:"circle",marks:[1.09,5.09]},
+];
+const mod=(a,n)=>((a%n)+n)%n;
+const OFFS=[...new Set(FAM.map(f=>Math.round(mod(f.marks[0],1)*100)/100))];
+const SNAPS=(()=>{const a=[];for(let n=0;n<11;n++)for(const o of OFFS)a.push(mod(n-o,11));return a.sort((x,y)=>x-y);})();
+let rho=mod(-.61,11), keyHue=0, cycle={id:null,i:0};
+const aligned=f=>{const v=mod(f.marks[0]+rho,1);return v<.02||v>.98;};
+const famHues=f=>f.marks.map(m=>mod(Math.round(m+rho),11));
+function symSvg(sym,c,big){
+  const w=big?2.2:1.4;
+  switch(sym){
+    case "bar": return '<rect x="-5" y="-88" width="10" height="46" fill="'+c+'"/><line x1="0" y1="-88" x2="0" y2="-120" stroke="'+c+'" stroke-width="'+w+'"/>';
+    case "open": return '<rect x="-5" y="-88" width="10" height="46" fill="#fff" stroke="'+c+'" stroke-width="'+(w+.2)+'"/><line x1="0" y1="-88" x2="0" y2="-120" stroke="'+c+'" stroke-width="'+w+'"/>';
+    case "tri": return '<polygon points="0,-103 -7,-89 7,-89" fill="'+c+'"/><line x1="0" y1="-103" x2="0" y2="-120" stroke="'+c+'" stroke-width="'+w+'"/>';
+    case "star": {let p=[];for(let i=0;i<10;i++){const r=i%2?3.6:8.5,t=(-90+36*i)*Math.PI/180;p.push(f2(r*Math.cos(t))+","+f2(-95+r*Math.sin(t)));}
+      return '<polygon points="'+p.join(" ")+'" fill="'+c+'"/><line x1="0" y1="-103" x2="0" y2="-120" stroke="'+c+'" stroke-width="'+w+'"/>';}
+    case "square": return '<rect x="-5.5" y="-101" width="11" height="11" fill="#fff" stroke="'+c+'" stroke-width="'+(w+.2)+'"/><line x1="0" y1="-101" x2="0" y2="-120" stroke="'+c+'" stroke-width="'+w+'"/>';
+    case "circle": return '<circle cx="0" cy="-95" r="6" fill="#fff" stroke="'+c+'" stroke-width="'+(w+.2)+'"/><line x1="0" y1="-101" x2="0" y2="-120" stroke="'+c+'" stroke-width="'+w+'"/>';
+  }
+}
+function iconSvg(sym){
+  const c="#111";let g="";
+  switch(sym){
+    case "bar": g='<rect x="-3" y="-9" width="6" height="18" fill="'+c+'"/>';break;
+    case "open": g='<rect x="-3" y="-9" width="6" height="18" fill="#fff" stroke="'+c+'" stroke-width="1.5"/>';break;
+    case "tri": g='<polygon points="0,-7 -7,6 7,6" fill="'+c+'"/>';break;
+    case "star": {const p=[];for(let i=0;i<10;i++){const r=i%2?3.6:8.5,t=(-90+36*i)*Math.PI/180;p.push(f2(r*Math.cos(t))+","+f2(1+r*Math.sin(t)));}g='<polygon points="'+p.join(" ")+'" fill="'+c+'"/>';break;}
+    case "square": g='<rect x="-6" y="-6" width="12" height="12" fill="#fff" stroke="'+c+'" stroke-width="1.6"/>';break;
+    case "circle": g='<circle r="6.5" fill="#fff" stroke="'+c+'" stroke-width="1.6"/>';break;
+  }
+  return '<svg viewBox="-11 -11 22 22" aria-hidden="true">'+g+'</svg>';
+}
+function drawWheel(){
+  const target=new Set();FAM.forEach(f=>{if(aligned(f)) famHues(f).forEach(i=>target.add(i));});
+  let h="";
+  HUES.forEach((hu,i)=>{
+    const t=i*STEP*Math.PI/180,sx=Math.sin(t),sy=-Math.cos(t),on=target.has(i);
+    h+='<line x1="'+f2(sx*121)+'" y1="'+f2(sy*121)+'" x2="'+f2(sx*141)+'" y2="'+f2(sy*141)+'" stroke="#333" stroke-width="1.2"/>';
+    h+='<g class="hue" data-hue="'+i+'" style="cursor:pointer" transform="translate('+f2(sx*163)+","+f2(sy*163)+") rotate("+f2(i*STEP)+')">'+
+       (i===keyHue?'<polygon points="0,-28 19,-15 19,15 0,28 -19,15 -19,-15" fill="none" stroke="#111" stroke-width="1.3" stroke-dasharray="3 2.5"/>':"")+
+       '<polygon points="0,-21 13.5,-11 13.5,11 0,21 -13.5,11 -13.5,-11" fill="'+PAL[hu]["40"]+'" stroke="'+(on?"#111":"#fff")+'" stroke-width="'+(on?3.2:1.5)+'"><title>'+hu+" — "+NAMES[hu]+'</title></polygon></g>';
+    h+='<text x="'+f2(sx*200)+'" y="'+f2(sy*200)+'" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="'+(i===keyHue?750:500)+'" fill="#222" pointer-events="none">'+hu+'</text>';
+  });
+  h+='<g id="disc" transform="rotate('+f2(rho*STEP)+')" style="cursor:grab"><circle r="120" fill="#fcfcfb" stroke="#222" stroke-width="1.5"/>';
+  FAM.forEach(f=>{const al=aligned(f);f.marks.forEach(m=>{h+='<g transform="rotate('+f2(m*STEP)+')">'+symSvg(f.sym,al?ACC:"#151515",al)+'</g>';});});
+  h+='<circle r="5.5" fill="#fff" stroke="#333"/><circle r="2" fill="#333"/></g>';
+  wheelSvg.innerHTML=h;
+  drawReadout();
+}
+function chips(list){return list.map(i=>'<span class="chip"><i style="background:'+PAL[HUES[i]]["40"]+'"></i>'+HUES[i]+'</span>').join(" ");}
+function drawReadout(){
+  const al=FAM.filter(aligned);
+  const el=document.getElementById("readout");
+  if(!al.length){el.innerHTML='<div class="hint">Turn until a symbol lines up with the hues.</div>';return;}
+  el.innerHTML=al.map(f=>'<div class="res">'+iconSvg(f.sym).replace('<svg ','<svg width="18" height="18" ')+'<b>'+f.name+':</b> '+chips(famHues(f))+
+    ' <button data-use="'+f.id+'">Put on board</button></div>').join("");
+}
+function legend(){
+  document.getElementById("legend").innerHTML=FAM.map(f=>'<button data-fam="'+f.id+'" title="Line up the '+f.name.toLowerCase()+' symbol with the key hue; press again for the next one">'+iconSvg(f.sym)+'<span>'+f.name+'</span></button>').join("");
+}
+function famClick(id){
+  const f=FAM.find(x=>x.id===id);
+  if(cycle.id===id) cycle.i++; else cycle={id,i:0};
+  rho=mod(keyHue-f.marks[cycle.i%f.marks.length],11);
+  drawWheel();
+}
+function turn(dir){
+  cycle={id:null,i:0};
+  const r=Math.round(rho*1000)/1000;let next;
+  if(dir>0) next=SNAPS.find(v=>v>r+.001); else next=[...SNAPS].reverse().find(v=>v<r-.001);
+  if(next===undefined) next=dir>0?SNAPS[0]:SNAPS[SNAPS.length-1];
+  rho=next;drawWheel();
+}
+function snapNearest(){let best=SNAPS[0],bd=99;for(const v of SNAPS){const d=Math.min(Math.abs(v-rho),11-Math.abs(v-rho));if(d<bd){bd=d;best=v;}}rho=best;}
+function useFamily(id){
+  const f=FAM.find(x=>x.id===id);const hs=famHues(f).map(i=>HUES[i]);
+  const order={2:[0,3],3:[0,2,4],4:[1,2,4,5]}[hs.length]||[0,1,2,3,4,5];
+  board=[null,null,null,null,null,null];
+  hs.forEach((h,j)=>{board[order[j]]={hue:h,perm:2};});
+  sel=order[0];grill.on=true;refresh();
+  say("Put "+hs.join(", ")+" on the board.");
+}
+
+// ---------- controls ----------
+function svgPoint(svg,cx,cy){const m=svg.getScreenCTM().inverse();return [m.a*cx+m.c*cy+m.e,m.b*cx+m.d*cy+m.f];}
+function moveGrill(dq,ds){const q=grill.q+dq,s=grill.s+ds;if(Math.max(Math.abs(q),Math.abs(s),Math.abs(q+s))>6) return false;grill.q=q;grill.s=s;refresh();return true;}
+const MOVES={"↖":[-1,0],"↑":[0,-1],"↗":[1,-1],"↙":[-1,1],"↓":[0,1],"↘":[1,0]};
+function buildControls(){
+  document.getElementById("pad").innerHTML=["↖","↑","↗","↙","↓","↘"].map(a=>'<button data-move="'+a+'" aria-label="Slide the grill '+({"↖":"up-left","↑":"up","↗":"up-right","↙":"down-left","↓":"down","↘":"down-right"})[a]+'">'+a+'</button>').join("");
+  document.getElementById("slots").innerHTML=SLOT_ARROWS.map((a,k)=>'<button data-slot="'+k+'" aria-label="Choose the '+SLOT_NAMES[k]+' slot" title="'+SLOT_NAMES[k]+'">'+a+'</button>').join("");
+}
+function drawTray(){
+  const on=new Set(board.filter(Boolean).map(c=>c.hue));
+  document.getElementById("tray").innerHTML=HUES.map(h=>'<button data-card="'+h+'" class="'+(on.has(h)?"on":"")+'" title="'+NAMES[h]+(on.has(h)?" (on the board)":"")+'"><i style="background:'+PAL[h]["40"]+'"></i>'+h+'</button>').join("");
+  document.querySelectorAll("#slots button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.slot===sel)));
+  const c=board[sel];["cTurn","cOver","cRemove"].forEach(id=>document.getElementById(id).disabled=!c);
+  const t=document.getElementById("gToggle");t.setAttribute("aria-pressed",String(grill.on));t.textContent=grill.on?"Grill on":"Grill lifted";
+  document.getElementById("gFlip").setAttribute("aria-pressed",String(grill.f));
+}
+function placeCard(h){
+  const from=board.findIndex(c=>c&&c.hue===h);
+  if(from===sel){say(h+" is already in that slot.");return;}
+  if(from>=0) board[from]=null;
+  board[sel]={hue:h,perm:2};refresh();say("Put "+h+" in the "+SLOT_NAMES[sel]+" slot.");
+}
+function cardTurn(over){
+  const c=board[sel];if(!c) return;const P=PERMS[c.perm];
+  c.perm=permIndex(over?[P[0],P[2],P[1]]:P.map(v=>(v+1)%3));refresh();
+}
+
+// ---------- scheme panel ----------
+let KEPT=[], storeOK=true;
+try{const raw=localStorage.getItem("ncc-kept-v1");if(raw) KEPT=JSON.parse(raw)||[];}catch(e){storeOK=false;}
+function saveKept(){try{localStorage.setItem("ncc-kept-v1",JSON.stringify(KEPT));}catch(e){storeOK=false;}}
+function sortedVisible(){
+  const v=visible();
+  const rank=e=>e.kind==="grey"?[99,-NEUT_W[e.i]]:[HUES.indexOf(e.hue),-WV[e.x]-.001*e.y];
+  return v.sort((a,b)=>{const ra=rank(a),rb=rank(b);return ra[0]-rb[0]||ra[1]-rb[1];});
+}
+function drawScheme(){
+  const v=sortedVisible();
+  document.getElementById("strip").innerHTML=v.map(e=>'<div style="background:'+e.hex+'"></div>').join("");
+  document.getElementById("count").textContent=grill.on?(v.length+" of 14 windows show a colour"):"The grill is lifted. Lay it to see a scheme.";
+  document.getElementById("swatches").innerHTML=v.length?v.map(e=>{const d=describe(e);return '<li><i style="background:'+e.hex+'"></i><span>'+d.name+'<small>'+d.detail+'</small></span><button data-hex="'+e.hex+'" title="Copy">'+e.hex+'</button></li>';}).join(""):(grill.on?'<li class="empty">No colours under the windows. Slide the grill or add cards.</li>':"");
+  document.getElementById("keep").disabled=!v.length;document.getElementById("copy").disabled=!v.length;
+  document.getElementById("kept").innerHTML=KEPT.length?KEPT.map((k,i)=>'<div class="k"><div class="ks" title="'+k.labels.join(", ")+'">'+k.hexes.map(h=>'<div style="background:'+h+'"></div>').join("")+'</div><button data-kcopy="'+i+'">Copy</button><button data-kdel="'+i+'" aria-label="Delete kept scheme '+(i+1)+'">✕</button></div>').join(""):
+    '<div class="empty">'+(storeOK?"None yet. Kept schemes stay in this browser.":"This browser blocks storage, so kept schemes last until you close the page.")+'</div>';
+}
+function say(t){const s=document.getElementById("status");s.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>{s.textContent="";},3500);}
+function copyText(t){
+  const done=()=>say("Copied: "+t);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>fallback());}else fallback();
+  function fallback(){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(e){say("Copy failed; select the codes by hand.");}a.remove();}
+}
+function refresh(){buildWorld();drawBoard();drawTray();drawScheme();}
+
+// ---------- events ----------
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b) return;
+  if(b.dataset.fam) famClick(b.dataset.fam);
+  else if(b.dataset.use) useFamily(b.dataset.use);
+  else if(b.dataset.move) moveGrill(...MOVES[b.dataset.move]);
+  else if(b.dataset.slot!==undefined&&b.closest("#slots")){sel=+b.dataset.slot;refresh();}
+  else if(b.dataset.card) placeCard(b.dataset.card);
+  else if(b.dataset.hex) copyText(b.dataset.hex);
+  else if(b.dataset.kcopy!==undefined) copyText(KEPT[+b.dataset.kcopy].hexes.join(" "));
+  else if(b.dataset.kdel!==undefined){KEPT.splice(+b.dataset.kdel,1);saveKept();drawScheme();}
+  else switch(b.id){
+    case "turnL":turn(-1);break; case "turnR":turn(1);break;
+    case "gToggle":grill.on=!grill.on;refresh();break;
+    case "gCentre":grill.q=0;grill.s=0;grill.r=0;grill.f=false;refresh();break;
+    case "gRotL":grill.r=mod(grill.r-1,6);refresh();break; case "gRotR":grill.r=mod(grill.r+1,6);refresh();break;
+    case "gFlip":grill.f=!grill.f;refresh();break;
+    case "cTurn":cardTurn(false);break; case "cOver":cardTurn(true);break;
+    case "cRemove":board[sel]=null;refresh();break;
+    case "cClear":board=[null,null,null,null,null,null];refresh();break;
+    case "keep":{const v=sortedVisible();if(v.length){KEPT.unshift({hexes:v.map(e=>e.hex),labels:v.map(e=>describe(e).name),t:Date.now()});saveKept();drawScheme();say("Kept.");}break;}
+    case "copy":copyText(sortedVisible().map(e=>e.hex).join(" "));break;
+  }
+});
+// board: drag the grill, or pick a slot when the grill is lifted
+let gDrag=null;
+boardSvg.addEventListener("pointerdown",ev=>{
+  const [x,y]=svgPoint(boardSvg,ev.clientX,ev.clientY);
+  if(grill.on&&ev.target.closest("#grill")){gDrag={x,y,q:grill.q,s:grill.s};try{boardSvg.setPointerCapture(ev.pointerId);}catch(e){}ev.preventDefault();return;}
+  const sl=ev.target.closest("[data-slot]");if(!grill.on&&sl){sel=+sl.dataset.slot;refresh();}
+});
+boardSvg.addEventListener("pointermove",ev=>{
+  if(!gDrag) return;const [x,y]=svgPoint(boardSvg,ev.clientX,ev.clientY);
+  const dq=(x-gDrag.x)/(S3/2*D),ds=(y-gDrag.y)/D-dq/2;const [rq,rs]=cubeRound(dq,ds);
+  const q=gDrag.q+rq,s=gDrag.s+rs;
+  if((q!==grill.q||s!==grill.s)&&Math.max(Math.abs(q),Math.abs(s),Math.abs(q+s))<=6){grill.q=q;grill.s=s;refresh();}
+});
+const endG=()=>{gDrag=null;};boardSvg.addEventListener("pointerup",endG);boardSvg.addEventListener("pointercancel",endG);
+boardSvg.addEventListener("keydown",ev=>{
+  const k=ev.key,m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-2,1],ArrowRight:[2,-1],q:[-1,0],e:[1,-1],z:[-1,1],c:[1,0]}[k.length===1?k.toLowerCase():k];
+  if(m){moveGrill(...m);ev.preventDefault();}
+  else if(k==="r"||k==="R"){grill.r=mod(grill.r+(ev.shiftKey?-1:1),6);refresh();ev.preventDefault();}
+  else if(k==="f"||k==="F"){grill.f=!grill.f;refresh();ev.preventDefault();}
+  else if(k==="g"||k==="G"){grill.on=!grill.on;refresh();ev.preventDefault();}
+});
+// wheel: drag the disc, click a hue
+let wDrag=null;
+const angAt=(x,y)=>Math.atan2(x,-y)*180/Math.PI;
+wheelSvg.addEventListener("pointerdown",ev=>{
+  const hue=ev.target.closest(".hue");
+  if(hue){keyHue=+hue.dataset.hue;cycle={id:null,i:0};drawWheel();return;}
+  if(ev.target.closest("#disc")){const [x,y]=svgPoint(wheelSvg,ev.clientX,ev.clientY);wDrag={a:angAt(x,y),r:rho,moved:false};try{wheelSvg.setPointerCapture(ev.pointerId);}catch(e){}ev.preventDefault();}
+});
+wheelSvg.addEventListener("pointermove",ev=>{
+  if(!wDrag) return;const [x,y]=svgPoint(wheelSvg,ev.clientX,ev.clientY);
+  let da=angAt(x,y)-wDrag.a;if(da>180)da-=360;if(da<-180)da+=360;
+  rho=mod(wDrag.r+da/STEP,11);wDrag.moved=true;cycle={id:null,i:0};drawWheel();
+});
+const endW=()=>{if(wDrag){snapNearest();drawWheel();}wDrag=null;};wheelSvg.addEventListener("pointerup",endW);wheelSvg.addEventListener("pointercancel",endW);
+wheelSvg.addEventListener("keydown",ev=>{
+  if(ev.key==="ArrowRight"){turn(1);ev.preventDefault();}else if(ev.key==="ArrowLeft"){turn(-1);ev.preventDefault();}
+  else if(ev.key==="ArrowUp"){keyHue=mod(keyHue+1,11);drawWheel();ev.preventDefault();}else if(ev.key==="ArrowDown"){keyHue=mod(keyHue-1,11);drawWheel();ev.preventDefault();}
+});
+
+// ---------- start ----------
+if(/lifted/.test(location.hash)) grill.on=false;
+legend();buildControls();drawWheel();refresh();
+
+// ---------- self-test (open the page with #selftest) ----------
+const ERRORS=[];window.addEventListener("error",e=>ERRORS.push(String(e.message)));
+if(location.hash==="#selftest") selfTest();
+function selfTest(){
+  const out=[];let fails=0;
+  const ok=(c,m)=>{out.push((c?"PASS ":"FAIL ")+m);if(!c)fails++;};
+  const saved={board:JSON.parse(JSON.stringify(board)),grill:Object.assign({},grill),rho,keyHue,sel};
+  // palette
+  ok(HUES.every(h=>CELLS.every(([x,y])=>/^#[0-9a-f]{6}$/.test(PAL[h][""+x+y]))),"palette: 11 hues x 10 swatches, all valid hex");
+  // lattice algebra
+  const pts=[[1,0],[-3,2],[4,-5]];
+  ok(pts.every(p=>{const r=rot(p,6);return r[0]===p[0]&&r[1]===p[1];}),"six 60-degree turns return every point");
+  ok(pts.every(p=>{const m=mir(mir(p));return m[0]===p[0]&&m[1]===p[1];}),"turning over twice returns every point");
+  ok(pts.every(p=>{const a=xy(...rot(p,1)),b=xy(...p),t=Math.PI/3;return Math.abs(a[0]-(b[0]*Math.cos(t)-b[1]*Math.sin(t)))<1e-9&&Math.abs(a[1]-(b[0]*Math.sin(t)+b[1]*Math.cos(t)))<1e-9;}),"lattice turn equals the drawn 60-degree rotation");
+  // all six slots filled: 60 card cells + 6 greys, no overlaps
+  board=HUES.slice(0,6).map((h,i)=>({hue:h,perm:i}));buildWorld();
+  ok(WORLD.size===66,"six cards + grey hexagon fill 66 distinct cells (got "+WORLD.size+")");
+  let inside=true;for(let k=0;k<6;k++)for(const c of cardCells(k)){const [x,y]=xy(c.q,c.s);if(Math.hypot(x,y)>RB*.87)inside=false;}
+  ok(inside,"every swatch lies inside the board");
+  // card corners: pure, tint, shade sit on the three corner cells
+  board[0]={hue:"R",perm:0};const cc=cardCells(0);const at=(x,y)=>cc.find(c=>c.x===x&&c.y===y);
+  const C0=SLOTS[0].cor;ok(at(4,0).q===C0[0][0]&&at(1,0).q===C0[1][0]&&at(1,0).s===C0[1][1]&&at(4,3).s===C0[2][1],"pure, tint and shade land on the card corners");
+  // turning a card three times returns it; turning over twice returns it
+  sel=0;const p0=board[0].perm;cardTurn(false);cardTurn(false);cardTurn(false);ok(board[0].perm===p0,"three card turns return the card");
+  cardTurn(true);cardTurn(true);ok(board[0].perm===p0,"turning a card over twice returns it");
+  // wheel: Miller's examples from patent US 2,665,503
+  keyHue=0;cycle={id:null,i:0};
+  const hues=id=>famHues(FAM.find(f=>f.id===id)).map(i=>HUES[i]).sort().join("-");
+  famClick("near");const n1=hues("near");famClick("near");const n2=hues("near");
+  ok(n1==="BG-R"&&n2==="G-R","near complements of red: BG, then G after turning again ("+n1+", "+n2+")");
+  cycle={id:null,i:0};const tri=[];for(let i=0;i<3;i++){famClick("triad");tri.push(hues("triad"));}
+  ok(tri.sort().join(" ")===["B-R-YG","R-T-YG","R-T-Y"].sort().join(" "),"red's three triads: R-YG-B, R-Y-T, R-YG-T ("+tri.join(" ")+")");
+  cycle={id:null,i:0};famClick("anal");ok(hues("anal")==="R-RO-YO","analogous from red: R, RO, YO");
+  cycle={id:null,i:0};famClick("split");ok(hues("split")==="BG-G-R","split complement of red: R with G and BG");
+  cycle={id:null,i:0};famClick("four");ok(hues("four")==="R-YG","four/seven from red: R and YG");
+  cycle={id:null,i:0};famClick("tetrad");const tt=famHues(FAM[4]).sort((a,b)=>a-b);const gaps=tt.map((v,i)=>mod((tt[(i+1)%4])-v,11)).sort().join("");
+  ok(gaps==="2333","tetrad gaps are 3, 3, 3 and 2 steps ("+tt.map(i=>HUES[i]).join("-")+")");
+  ok(FAM.filter(aligned).length>=1,"after a legend click at least one symbol is lined up");
+  let snapOK=true;rho=SNAPS[5];for(let i=0;i<SNAPS.length;i++){turn(1);if(!FAM.some(aligned))snapOK=false;}ok(snapOK,"every Turn stop lines up a symbol ("+SNAPS.length+" stops)");
+  // grill: windows read what is under them
+  board=JSON.parse(JSON.stringify(saved.board));grill={on:true,q:0,s:0,r:0,f:false};refresh();
+  const v0=visible();ok(v0.every(e=>WORLD.get(key(...winWorld(WIN[e.win]))).hex===e.hex),"each window shows the swatch under it ("+v0.length+" visible)");
+  const holes=boardSvg.querySelectorAll("#grill mask polygon").length;ok(holes===14,"grill has 14 window openings (got "+holes+")");
+  grill.r=0;const before=visible().map(e=>e.hex).join();for(let i=0;i<6;i++)grill.r=mod(grill.r+1,6);ok(visible().map(e=>e.hex).join()===before,"six grill turns give the same scheme back");
+  // drag the grill one column to the right with real pointer events
+  const m=boardSvg.getScreenCTM();const cl=(x,y)=>[m.a*x+m.c*y+m.e,m.b*x+m.d*y+m.f];
+  const target=boardSvg.querySelector("#grill polygon");const [sx,sy]=cl(0,-2*D),[ex,ey]=cl(S3/2*D,-2*D+D/2);
+  const fire=(t,x,y,el)=>el.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,pointerId:1,isPrimary:true}));
+  fire("pointerdown",sx,sy,target);fire("pointermove",ex,ey,boardSvg);fire("pointerup",ex,ey,boardSvg);
+  ok(grill.q===1&&grill.s===0,"dragging the grill by one cell moves it one lattice step (q="+grill.q+", s="+grill.s+")");
+  // buttons
+  document.querySelector('[data-move="↓"]').click();ok(grill.q===1&&grill.s===1,"slide-down button moves the grill one row");
+  document.getElementById("gToggle").click();ok(!grill.on&&visible().length===0,"lifting the grill clears the scheme");
+  document.getElementById("gToggle").click();
+  document.querySelector('#slots [data-slot="1"]').click();document.querySelector('[data-card="Y"]').click();ok(board[1]&&board[1].hue==="Y","tray puts Y in the upper-left slot");
+  document.querySelector('[data-card="R"]').click();ok(board[1].hue==="R"&&!board[0],"placing R again moves the one card, not a copy");
+  // put on board from the wheel
+  keyHue=0;cycle={id:null,i:0};famClick("triad");useFamily("triad");ok(board.filter(Boolean).length===3,"Put on board places the three triad cards");
+  // storage
+  const n0=KEPT.length;grill.q=0;grill.s=0;refresh();document.getElementById("keep").click();ok(KEPT.length===n0+1,"Keep adds a scheme"+(storeOK?"":" (storage blocked, kept in memory)"));KEPT.shift();saveKept();
+  ok(ERRORS.length===0,"no script errors"+(ERRORS.length?": "+ERRORS.join(" | "):""));
+  // restore
+  board=saved.board;grill=saved.grill;rho=saved.rho;keyHue=saved.keyHue;sel=saved.sel;cycle={id:null,i:0};drawWheel();refresh();
+  const el=document.getElementById("selftest");el.style.display="block";
+  el.textContent=(fails?fails+" FAILED":"ALL PASSED")+" · "+navigator.userAgent+"\n"+out.join("\n");
+  document.title=(fails?"FAIL ":"PASS ")+document.title;
+}
+</script>
+</body>
+</html>
