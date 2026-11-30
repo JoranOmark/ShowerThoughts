@@ -138,8 +138,6 @@ button.text:disabled{color:var(--muted);text-decoration:none;opacity:1}
 .tri{display:flex;flex-direction:column;align-items:center;width:var(--w,37px);font:500 11.5px/1.15 var(--head);color:var(--ink)}
 .tri svg{width:var(--w,37px);height:calc(var(--w,37px)*.87)}
 .mapkey{margin:4px 0 0;font-size:12px}
-.ask{margin:8px 0 0;font-size:13px}
-.ask button{margin:4px 4px 0 0}
 #tourText{margin:0 0 6px;font-size:14px}
 .tournav{margin:10px 0 6px}
 .dots{display:inline-flex;gap:3px}
@@ -276,7 +274,6 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
       <button id="savePng">Save picture</button>
       <a id="tineye" target="_blank" rel="noopener" title="Search Flickr photos in these colors with TinEye's Multicolr lab (up to five colors)">Find photos ↗</a>
     </div>
-    <p class="ask" id="shareAsk" hidden>The tour is open. Should the link open it too? <button id="shareTour">Yes</button> <button id="sharePlain">No, only this arrangement</button></p>
     <p id="status" aria-live="polite"></p>
     <h3>Kept schemes</h3>
     <div class="kept" id="kept"></div>
@@ -961,7 +958,7 @@ const TOUR=[
    setup(){HIDDEN=new Set();keyHue=0;cycle={id:null,i:0};grill={on:true,q:0,s:0,r:0,f:false};tone="gray";famClick("tetrad");useFamily("tetrad");}},
 ];
 function drawTour(){
-  $("howSteps").hidden=!!tour;$("tourPane").hidden=!tour;$("shareAsk").hidden=true;
+  $("howSteps").hidden=!!tour;$("tourPane").hidden=!tour;
   if(!tour)return;
   const t=TOUR[tour-1];
   $("tourTitle").textContent="Tour "+tour+" of "+TOUR.length+" · "+t.title;
@@ -980,12 +977,12 @@ function goTour(n){
 
 // ---------- share links: the address holds the arrangement, and the tour step if the tour is open ----------
 let hashSync=false,hashTimer=0;
-function encodeState(withTour=true){
+function encodeState(){
   const p=["cards="+board.map(c=>c?c.hue+c.perm+(c.copy?"b":""):"").join(","),"grill="+[grill.on?1:0,grill.q,grill.s,grill.r,grill.f?1:0].join(","),"wheel="+keyHue+","+Math.round(rho*100)/100];
   if(!useGray)p.push("gray=0");if(ring.r||ring.f)p.push("ring="+ring.r+","+(ring.f?1:0));
   if(tone!=="white")p.push("tone="+tone);if(sel)p.push("slot="+sel);
   if(HIDDEN.size)p.push("marks="+FAM.map(f=>shown(f)?1:0).join(""));
-  if(withTour&&tour)p.push("tour="+tour);
+  if(tour)p.push("tour="+tour);
   return p.join("&");
 }
 function decodeState(hash){
@@ -1013,16 +1010,11 @@ function openHash(hash){
   if(n>=1&&n<=TOUR.length){tour=n;TOUR[n-1].setup();}
 }
 function syncHash(){if(!hashSync)return;clearTimeout(hashTimer);hashTimer=setTimeout(()=>{try{history.replaceState(null,"","#"+encodeState());}catch(e){}},250);}
-function shareLink(withTour){
-  const url=location.href.split("#")[0]+"#"+encodeState(withTour);
-  clearTimeout(hashTimer);try{history.replaceState(null,"","#"+encodeState());}catch(e){}
-  $("shareAsk").hidden=true;
-  copyText(url,withTour&&tour?"Link copied. It opens the tour at step "+tour+", with this arrangement.":"Link copied. It opens this arrangement.");
-}
-// While the tour is open, Share link first asks whether the link should open the tour too.
-function askShare(){
-  if(!tour){shareLink(false);return;}
-  $("shareTour").textContent="Yes, at step "+tour;$("shareAsk").hidden=false;$("shareTour").focus();
+// Share link copies the address as it stands, at once: the arrangement, and the tour step while the tour is open.
+function shareLink(){
+  const state=encodeState(),url=location.href.split("#")[0]+"#"+state;
+  clearTimeout(hashTimer);try{history.replaceState(null,"","#"+state);}catch(e){}
+  copyText(url,tour?"Link copied. It opens this arrangement, with the tour at step "+tour+".":"Link copied. It opens this arrangement.");
 }
 
 function refresh(){if(drag&&drag.type==="grill")finishGrill(false);record();WORLD=buildWorld();drawBoard();drawTray();drawTools();drawLesson();drawScheme();syncHash();}
@@ -1331,8 +1323,7 @@ document.addEventListener("click",ev=>{
     case "cClear":board=[null,null,null,null,null,null];refresh();say("Cleared the board. Undo brings the cards back.");break;
     case "keep":{const v=sortedVisible();if(v.length){KEPT.unshift({arrangement:arrangement(),hexes:v.map(e=>e.hex),labels:v.map(e=>describe(e).name),t:Date.now()});saveKept();drawScheme();say("Kept. Reopen it from the list below.");}break;}
     case "copy":copyText(sortedVisible().map(e=>e.hex).join(" "));break;
-    case "share":askShare();break;
-    case "shareTour":shareLink(true);break;case "sharePlain":shareLink(false);break;
+    case "share":shareLink();break;
     case "tourStart":goTour(1);break;case "tourBack":goTour(tour-1);break;
     case "tourNext":goTour(tour<TOUR.length?tour+1:0);break;case "tourEnd":goTour(0);break;
     case "savePng":savePicture();break;
@@ -1383,10 +1374,9 @@ async function selfTest(){
     ok(tour===4&&dw[0]&&dw[1]&&dw[0].kind==="card"&&dw[0].slot===dw[1].slot&&Math.abs(dw[0].x-dw[1].x)+Math.abs(dw[0].y-dw[1].y)<=2,"step 4 lays the double window over two neighbors on one card ("+dw.map(e=>e&&describe(e).name).join(" and ")+")");
     $("tourNext").click();
     ok(tour===5&&tone==="gray"&&document.querySelectorAll("#tourActs [data-tone]").length===3&&document.querySelector('#tourActs [data-tone="gray"]').getAttribute("aria-pressed")==="true","step 5 offers the three grills, starting on gray");
-    ok(encodeState().endsWith("&tour=5")&&!encodeState(false).includes("tour"),"the address carries the tour step, and a plain share link leaves it out");
-    $("share").click();const asked=!$("shareAsk").hidden&&$("shareTour").textContent.includes("5");$("sharePlain").click();
-    ok(asked&&$("shareAsk").hidden,"with the tour open, Share link first asks whether the link should open the tour too");
-    scrollTo(0,0); // the question took the focus, and the page scrolled to it: the drags below work from a still page
+    ok(encodeState().endsWith("&tour=5"),"the address carries the tour step");
+    const realCopy=copyText;let copied=null;copyText=(t,m)=>{copied=[t,m];};$("share").click();copyText=realCopy;
+    ok(copied&&copied[0].includes("#cards=")&&copied[0].endsWith("&tour=5")&&/tour at step 5/.test(copied[1])&&!document.querySelector("#schemePanel .ask"),"Share link copies the address at once, tour step and all, and asks nothing");
     const tenc=encodeState();tour=0;tone="white";ok(decodeState("#"+tenc)&&tour===5&&tone==="gray","a link with a tour step opens that step with its arrangement");
     tone="white";openHash("#tour=2");ok(tour===2&&board.filter(Boolean).length===3,"an address of just #tour=2 opens step 2 and sets it out");
     drawTour();$("tourNext").click();$("tourEnd").click();
