@@ -23,6 +23,7 @@
   --head:"Culler Jost",Jost,"Century Gothic",Futura,"Avenir Next",sans-serif;--body:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
   --lift:0 1px 2px rgba(0,0,0,.16),0 3px 10px rgba(0,0,0,.09)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:var(--table)}
 body{margin:0;background:var(--table);color:var(--ink);font:15px/1.5 var(--body)}
 a{color:var(--link);text-underline-offset:3px}
@@ -108,16 +109,17 @@ button.text:disabled{color:var(--muted);text-decoration:none;opacity:1}
 #board .handle.on-grill.pressed{color:var(--hp)}
 #board .handle.on-grill.pressed circle{fill:var(--hc)}
 #board .handle:focus-visible circle{stroke:var(--sel);stroke-width:2.6}
-#board .stem{stroke:#9a978f;stroke-width:1.2}
-#board .tab.sel .stem{stroke:var(--sel)}
-#board .tab.sel .handle{color:var(--sel)}
+#board .stem{fill:none;stroke:#9a978f;stroke-width:1.2}
+#board .tab.sel .stem,#board .stem.sel{stroke:var(--sel)}
+#board .tab.sel .handle,#board .neutral.sel .handle{color:var(--sel)}
 #board .flip{transform-box:fill-box;transform-origin:center}
-.tray{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:4px 10px;margin:8px 0 0}
-.tray>div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 2px}
-.tray .pieces{flex-wrap:nowrap;padding-right:9px;border-right:1px solid var(--rule)}
-.mini{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;width:43px;padding:3px 0 2px;border-radius:3px;font:500 12.5px/1.1 var(--head);color:var(--ink);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.tray{display:grid;grid-template-columns:repeat(12,auto);justify-content:center;align-items:start;gap:6px 3px;margin:10px 0 0}
+.tcol{display:flex;flex-direction:column;align-items:center}
+.tcol.pieces{padding-right:7px;margin-right:4px;border-right:1px solid var(--rule)}
+.tname{font:500 12.5px/1.25 var(--head);color:var(--ink)}
+.mini{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;width:43px;padding:1px 0;border-radius:3px;font:500 11.5px/1.1 var(--head);color:var(--ink);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .mini svg{width:43px;height:37px;pointer-events:none}
-.mini.piece{width:50px}
+.mini.piece svg{height:33px}
 .mini:hover{background:rgba(255,255,255,.5)}
 .mini:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
 .mini.on{opacity:.42}
@@ -132,6 +134,18 @@ button.text:disabled{color:var(--muted);text-decoration:none;opacity:1}
 .strip div{flex:1;border-radius:1px}
 .ministrip{display:none}
 .count{font-size:13px;color:var(--muted);margin:6px 0 0}
+.map{display:flex;flex-wrap:wrap;gap:2px 3px;margin:8px 0 0}
+.tri{display:flex;flex-direction:column;align-items:center;width:var(--w,37px);font:500 11.5px/1.15 var(--head);color:var(--ink)}
+.tri svg{width:var(--w,37px);height:calc(var(--w,37px)*.87)}
+.mapkey{margin:4px 0 0;font-size:12px}
+.ask{margin:8px 0 0;font-size:13px}
+.ask button{margin:4px 4px 0 0}
+#tourText{margin:0 0 6px;font-size:14px}
+.tournav{margin:10px 0 6px}
+.dots{display:inline-flex;gap:3px}
+.dots button{min-width:28px;padding:5px 0}
+.dots button[aria-current=true]{background:var(--dark);border-color:var(--dark);color:#fff}
+#tourPane .hint{margin:0}
 ul.sw{list-style:none;margin:10px 0;padding:0}
 ul.sw li{display:flex;align-items:center;gap:9px;padding:5px 3px;border-bottom:1px solid rgba(0,0,0,.08);font-size:13.5px;border-radius:2px}
 ul.sw li:hover,ul.sw li:focus-within{background:rgba(0,0,0,.035)}
@@ -171,8 +185,10 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
   footer{padding:4px 14px 26px}
   .toolbar{gap:4px}
   button{min-height:34px}
-  .mini{width:44px}.mini svg{width:44px;height:38px}
-  .tray .pieces{padding-right:0;border-right:0;flex-basis:100%}
+  .tone>span{display:none}
+  .tray{grid-template-columns:repeat(6,auto);gap:10px 8px}
+  .mini{width:46px}.mini svg{width:46px;height:40px}.mini.piece svg{height:36px}
+  .tcol.pieces{padding-right:0;margin-right:0;border-right:0}
 }
 @media (prefers-reduced-motion:reduce){.ghost{transition:none}}
 </style>
@@ -192,15 +208,25 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
     <p>In 1951 the Desarco Corporation of Chicago published her <cite>Color Culler</cite>, a “selector of over two million color schemes.” The revised <cite>New Color Culler</cite> followed in 1960. Her two patents describe how it works.</p>
   </article>
   <article class="note" id="how" aria-labelledby="h-how">
+    <div id="howSteps">
     <h2 id="h-how">How it works</h2>
     <ol class="steps">
       <li><b>Turn the wheel.</b> Pick a key hue, then turn the disc until one of Miller's marks lines up with it. The marks point to hues that go together.</li>
       <li><b>Put the cards on the board.</b> Drag those hues' cards from the tray onto the board, or press <i>Put on board</i>.</li>
       <li><b>Lay the grill and slide it.</b> Its 14 windows pick out a scheme of tints and shades. Turn it or turn it over for another.</li>
     </ol>
-    <div class="try"><span>Try it: red has two near complements.</span>
-      <button data-partner="BG"><span class="pair" aria-hidden="true"><i></i><i></i></span>Red + blue-green</button>
-      <button data-partner="G"><span class="pair" aria-hidden="true"><i></i><i></i></span>Red + green</button></div>
+    <div class="try"><button id="tourStart" class="primary">Take the tour ▶</button>
+      <span class="hint">Five ideas, a step each: near complements, a triad, turning a card over, the double window, and one scheme on three grills.</span></div>
+    </div>
+    <div id="tourPane" hidden>
+      <h2 id="tourTitle" aria-live="polite"></h2>
+      <p id="tourText"></p>
+      <div class="try" id="tourActs"></div>
+      <div class="row tournav"><button id="tourBack">◀ Back</button>
+        <span class="dots" role="group" aria-label="Tour steps"><button data-step="1" aria-label="Step 1">1</button><button data-step="2" aria-label="Step 2">2</button><button data-step="3" aria-label="Step 3">3</button><button data-step="4" aria-label="Step 4">4</button><button data-step="5" aria-label="Step 5">5</button></span>
+        <button id="tourNext" class="primary">Next ▶</button><button id="tourEnd" class="text">End the tour</button></div>
+      <p class="hint">The tour is our reading of Miller's patents. Her own booklet has not been found.</p>
+    </div>
   </article>
   <article class="note" id="original" aria-labelledby="h-original">
     <h2 id="h-original">Have you seen an original?</h2>
@@ -228,17 +254,20 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
       <button id="undo" title="Take back the last change (Ctrl+Z)">Undo</button>
       <button id="cClear" title="Take every card off the board">Clear board</button>
     </div>
-    <svg id="board" viewBox="-206 -206 412 412" tabindex="0" role="group" aria-describedby="boardHint" aria-label="Board with six card slots around a gray hexagon, under a grill with fourteen windows. Arrow keys and Q, E, Z, C slide the grill; R turns it; F turns it over; G lifts or lays it. Keys 1 to 6 pick a card slot; T turns that card; M turns it over; Delete removes it. N takes out or puts back the gray center."></svg>
+    <svg id="board" viewBox="-206 -206 412 412" tabindex="0" role="group" aria-describedby="boardHint" aria-label="Board with six card slots around a gray hexagon, under a grill with fourteen windows. Arrow keys and Q, E, Z, C slide the grill; R turns it; F turns it over; G lifts or lays it. Keys 1 to 6 pick a card slot and 0 picks the gray center; T turns the picked piece; M turns it over; Delete removes it. N takes out or puts back the gray center."></svg>
     <div class="strip ministrip" id="miniStrip" aria-hidden="true"></div>
-    <div class="tray" id="tray" role="group" aria-label="The pieces: the grill, the gray center and the eleven color cards. Drag one onto the board, or press it."></div>
-    <p class="hint" id="boardHint">Drag a piece onto the board, and off it to put it back. Each card has a turn button and a mirror button beyond the board's edge; the grill has its own two on its corners. Lift the grill off to move the cards underneath.</p>
-    <details class="keys"><summary>Keyboard</summary><p>On the board: arrow keys and Q, E, Z, C slide the grill; R and Shift+R turn it; F turns it over; G lifts or lays it; N takes out or puts back the gray center. Keys 1–6 pick a card slot; T and Shift+T turn that card; M turns it over; Delete takes it away. Ctrl+Z takes back the last change. In the tray, Enter puts a card in the picked slot, and lifts or lays the grill and the gray center.</p></details>
+    <div class="tray" id="tray" role="group" aria-label="The pieces: the grill, the gray center and two cards of each of the eleven hues. Drag one onto the board, or press it."></div>
+    <p class="hint" id="boardHint">Drag a piece onto the board, and off it to put it back. Every hue has two cards; the lower one is the mirror image. Cards and the gray center each have a turn button beyond the board's edge and a mirror button; the grill has its own two on its corners. Lift the grill off to move the pieces under it.</p>
+    <details class="keys"><summary>Keyboard</summary><p>On the board: arrow keys and Q, E, Z, C slide the grill; R and Shift+R turn it; F turns it over; G lifts or lays it; N takes out or puts back the gray center. Keys 1–6 pick a card slot and 0 picks the gray center; T and Shift+T turn the picked piece; M turns it over; Delete takes it away. Ctrl+Z takes back the last change. In the tray, Enter puts a card in the picked slot, and lifts or lays the grill and the gray center.</p></details>
   </section>
 
   <section class="sheet" id="schemePanel" aria-labelledby="h-scheme">
     <h2 id="h-scheme">Through the windows</h2>
     <div class="strip" id="strip" aria-hidden="true"></div>
     <p class="count" id="count"></p>
+    <p class="count" id="harmony"></p>
+    <div class="map" id="map" aria-hidden="true"></div>
+    <p class="hint mapkey" id="mapKey" hidden>One triangle for each hue: lightest tint on top, full color bottom left, darkest shade bottom right. The filled spots are in the windows.</p>
     <ul class="sw" id="swatches"></ul>
     <div class="actions">
       <button id="keep" class="primary">Keep</button>
@@ -247,6 +276,7 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
       <button id="savePng">Save picture</button>
       <a id="tineye" target="_blank" rel="noopener" title="Search Flickr photos in these colors with TinEye's Multicolr lab (up to five colors)">Find photos ↗</a>
     </div>
+    <p class="ask" id="shareAsk" hidden>The tour is open. Should the link open it too? <button id="shareTour">Yes</button> <button id="sharePlain">No, only this arrangement</button></p>
     <p id="status" aria-live="polite"></p>
     <h3>Kept schemes</h3>
     <div class="kept" id="kept"></div>
@@ -261,8 +291,9 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
   <section>
     <h2>Miller's, and ours</h2>
     <p>The wheel and its marks, the cards, the gray center and the grill with its 14 windows follow Miller's two patents and Donahue's reconstruction.</p>
-    <p>Turning a card over swaps its tints and its shades: every window over it then shows the dark partner of the light color it showed before, and the full color stays put. Miller's 1951 patent sets cards out as mirror images in just this way, and Donahue prints each hue facing both ways.</p>
-    <p>The gray and black grills are our addition. Miller's patent says the grill is also for studying “the relativity of color,” and a darker surround shows that well. The tray, the buttons, the links and the picture are this page's conveniences.</p>
+    <p>Turning a card over swaps its tints and its shades: every window over it then shows the dark partner of the light color it showed before, and the full color stays put. Miller's 1951 patent sets cards out as mirror images in just this way, and Donahue prints each hue twice, facing both ways: the two cards of each hue in the tray.</p>
+    <p>The gray center turns, as Donahue's “rotatable neutral scale” does; Miller's patent says it can be “variously repositioned.” Turning it over is our addition, and so are the gray and black grills. Miller's patent says the kit is also for studying “the relativity of color,” and a darker surround shows that well.</p>
+    <p>The tour, the triangle map, the tray, the buttons, the links and the picture are this page's own, and the tour's wording is ours.</p>
   </section>
   <section>
     <h2>Sources</h2>
@@ -343,7 +374,23 @@ const WIN=[[0,-4],[-2,-2],[1,-2],[3,-3],[-2,0],[0,0],[-3,2],[3,-1],[-1,2],[-3,4]
 // ---------- state ----------
 let board=[{hue:"R",perm:2},null,null,{hue:"BG",perm:2},null,null];
 let grill={on:true,q:0,s:1,r:0,f:false};
-let sel=0, useGray=true, tone="white";
+let sel=0, useGray=true, tone="white";   // sel: the picked card slot 0-5, or GRAY_SEL for the gray center
+// The gray center turns in six steps and can be turned over: gray i sits at RING[ringPos(i)].
+let ring={r:0,f:false};
+const GRAY_SEL=6;
+const ringPos=(i,g=ring)=>mod((g.f?-i:i)+g.r,6);
+const ringOf=a=>a&&a.ring?{r:mod(a.ring.r|0,6),f:!!a.ring.f}:{r:0,f:false};
+// The kit has two cards of every hue (Donahue prints one facing each way): copy 0 and copy 1.
+const copyOf=c=>c.copy?1:0;
+function tidyBoard(list){
+  const seen=new Set();
+  return [0,1,2,3,4,5].map(k=>{
+    const c=list[k];if(!c||!HUES.includes(c.hue)||!(c.perm>=0&&c.perm<6))return null;
+    let copy=copyOf(c);if(seen.has(c.hue+copy))copy=1-copy;
+    if(seen.has(c.hue+copy))return null; // a third card of one hue: the kit has two
+    seen.add(c.hue+copy);return copy?{hue:c.hue,perm:c.perm,copy:1}:{hue:c.hue,perm:c.perm};
+  });
+}
 const colorAt=e=>e.kind==="gray"?PRINT_GRAY[e.i]:(PRINT[e.hue]?.[String(e.x)+e.y]||null);
 function cardCellsFor(k,c){
   const P=PERMS[c.perm], C=SLOTS[k].cor;
@@ -352,9 +399,9 @@ function cardCellsFor(k,c){
     return {kind:"card",q:Math.round(q),s:Math.round(r),x,y,hue:c.hue,hex:colorAt({hue:c.hue,x,y}),slot:k};});
 }
 const cardCells=(k,b=board)=>b[k]?cardCellsFor(k,b[k]):[];
-function buildWorld(b=board,gray=useGray){
+function buildWorld(b=board,gray=useGray,rg=ring){
   const W=new Map();
-  if(gray) RING.forEach((p,i)=>W.set(key(p[0],p[1]),{kind:"gray",q:p[0],s:p[1],i,hex:PRINT_GRAY[i]}));
+  if(gray) for(let i=0;i<6;i++){const p=RING[ringPos(i,rg)];W.set(key(p[0],p[1]),{kind:"gray",q:p[0],s:p[1],i,hex:PRINT_GRAY[i]});}
   for(let k=0;k<6;k++) for(const c of cardCells(k,b)) W.set(key(c.q,c.s),c);
   return W;
 }
@@ -372,7 +419,7 @@ const sortedVisible=()=>sortScheme(visible());
 // Arrangements kept before this page spelled "gray" the American way still open.
 const grayOf=a=>(a.useGray??a.useGrey)!==false;
 const toneOf=t=>t==="grey"?"gray":TONES[t]?t:"white";
-const schemeOf=a=>sortScheme(visibleIn(buildWorld(a.board,grayOf(a)),a.grill));
+const schemeOf=a=>sortScheme(visibleIn(buildWorld(a.board,grayOf(a),ringOf(a)),a.grill));
 function describe(e){
   if(e.kind==="gray") return {name:"Gray "+(e.i+1),detail:"gray center"+(e.i===0?" · lightest":e.i===5?" · darkest":"")};
   const corner=e.x===1?"light tint":e.y===3?"dark shade":e.x===4&&e.y===0?"full color":"";
@@ -398,7 +445,9 @@ const BOARD_DEFS='<filter id="bsh" x="-8%" y="-8%" width="116%" height="120%"><f
   '<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5" result="n"/>'+
   '<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .16 0 0 0 -.03" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="g2"/>'+
   '<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g2"/></feMerge></filter>';
+// Where a piece in the air would land: 0-5 a card slot, GRAY_SEL the gray center's place, -1 nowhere on the board.
 let dropSlot=-1;
+const NEUTRAL_R=1.45*D;
 function cardSvg(k){
   let h='<g class="card" data-card-slot="'+k+'"><g filter="url(#csh)"><polygon points="'+ptsStr(SLOTS[k].card)+'" fill="'+PAPER+'" stroke="#aaa79f" stroke-width=".9"/></g>';
   for(const e of cardCells(k)){const [x,y]=xy(e.q,e.s),d=describe(e);h+='<polygon points="'+hexPts(x,y,.34*D)+'" fill="'+e.hex+'"><title>'+d.name+" — "+d.detail+'</title></polygon>';}
@@ -421,6 +470,39 @@ function tabSvg(k){
     '<g class="handle turn" data-turn="'+k+'"'+BTN+' aria-label="Turn the '+name+' card" transform="translate('+f2(T[0])+','+f2(T[1])+')'+scaled()+'"><title>Turn the '+name+' card: drag it round, or click (T when it is picked)</title><circle r="10.5"/>'+TURN_ICON+'</g>'+
     '<g class="handle mirror" data-mirror="'+k+'"'+BTN+' aria-label="Turn the '+name+' card over" transform="translate('+f2(M[0])+','+f2(M[1])+')'+scaled()+'"><title>Turn the '+name+' card over (M when it is picked)</title><circle r="10"/>'+MIRROR_ICON+'</g></g>';
 }
+// The gray center's turn button stands beyond the board's top corner, at the end of a line that runs up the seam
+// between the two top cards. Its mirror button is in its middle, and shows when the grill is not over it.
+const grayTabAt=()=>[0,-(204.5-10.5*HS)];
+function grayTabSvg(){
+  const T=grayTabAt();
+  return '<g class="tab'+(sel===GRAY_SEL?" sel":"")+'"><g class="handle turn" data-nturn="1"'+BTN+' aria-label="Turn the gray center" transform="translate(0,'+f2(T[1])+')'+scaled()+'"><title>Turn the gray center: drag it round, or click (T when it is picked)</title><circle r="10.5"/>'+TURN_ICON+'</g></g>';
+}
+function underGrill(x,y){
+  if(!grill.on)return false;
+  const [X,Y]=xy(grill.q,grill.s),dx=Math.abs(x-X),dy=Math.abs(y-Y);
+  return dx<=RG*S3/2&&dy+dx/S3<=RG;
+}
+function neutralSvg(){
+  let h='<g class="neutral'+(sel===GRAY_SEL?" sel":"")+'"><polygon points="'+hexPts(0,0,NEUTRAL_R)+'" fill="'+PAPER+'" stroke="#aaa79f" stroke-width=".9"/>';
+  for(let i=0;i<6;i++){const [x,y]=xy(...RING[ringPos(i)]);h+='<polygon points="'+hexPts(x,y,.34*D)+'" fill="'+PRINT_GRAY[i]+'"'+(i===0?' stroke="#c9c9c9" stroke-width=".6"':'')+'><title>'+describe({kind:"gray",i}).name+'</title></polygon>';}
+  if(!underGrill(0,0))h+='<g class="handle mirror" data-nmirror="1"'+BTN+' aria-pressed="'+ring.f+'" aria-label="Turn the gray center over"'+(HS===1?"":' transform="scale('+HS+')"')+'><title>Turn the gray center over (M when it is picked)</title><circle r="10"/>'+MIRROR_ICON+'</g>';
+  return h+'</g>';
+}
+// The line from the gray center up to its turn button is left out wherever the grill lies over it, so that no
+// window ever shows a piece of it.
+function stemPath(){
+  const top=grayTabAt()[1]+10.5*HS,end=-NEUTRAL_R-3;let d="",open=false;
+  for(let y=top;y<end;y+=2){const hid=underGrill(0,y)||underGrill(0,y+2);if(!hid&&!open){d+="M0 "+f2(y);open=true;}else if(hid&&open){d+="V"+f2(y);open=false;}}
+  return open?d+"V"+f2(end):d;
+}
+// After the grill has moved, the parts of the gray center that it may hide are drawn again.
+function redrawGrayParts(){
+  const st=$("grayStem"),n=boardSvg.querySelector(".neutral");
+  if(st)st.setAttribute("d",stemPath());
+  if(n)n.outerHTML=neutralSvg();
+}
+// Every button that stands beyond the board's edge: the grill's own buttons keep clear of these.
+function tabPoints(){const a=[];board.forEach((card,k)=>{if(card){const t=tabAt(k);a.push(t.T,t.M);}});if(useGray)a.push(grayTabAt());return a;}
 // The grill's own two buttons sit on two of its six corners. No window comes near a corner however the grill is
 // turned, so a button stays put while the grill turns under it. A button moves to another corner only when its
 // own corner is out of the picture or under a card's button.
@@ -432,9 +514,7 @@ function cornerCost(i){
   const [X,Y]=xy(grill.q,grill.s),p=cornerAt(i),x=X+p[0],y=Y+p[1];
   const over=Math.max(Math.abs(x),Math.abs(y))-buttonLimit();
   if(over>0)return 100+over;
-  let cost=0;
-  board.forEach((card,k)=>{if(!card)return;const t=tabAt(k);for(const q of [t.T,t.M])if(Math.hypot(x-q[0],y-q[1])<(GB_R+10.5)*HS+3)cost=10;});
-  return cost;
+  return tabPoints().some(q=>Math.hypot(x-q[0],y-q[1])<(GB_R+10.5)*HS+3)?10:0;
 }
 function placeGrillButtons(){
   const pick=(cur,order,taken)=>{
@@ -476,18 +556,23 @@ function drawBoard(){
   h+='<g filter="url(#bsh)"><polygon points="'+hexPts(0,0,RB)+'" fill="#f6f5f0" stroke="#aaa79f" stroke-width=".9" filter="url(#grain)"/></g>';
   SLOTS.forEach((sl,k)=>{h+='<polygon class="slot'+(dropSlot===k?" drop":"")+'" data-slot="'+k+'" points="'+ptsStr(sl.hole)+'"/>';});
   board.forEach((c,k)=>{if(c) h+=cardSvg(k);});
-  h+='<polygon class="slot" id="grayHome" points="'+hexPts(0,0,1.45*D)+'"/>';
-  if(useGray){
-    h+='<g class="neutral"><polygon points="'+hexPts(0,0,1.45*D)+'" fill="'+PAPER+'" stroke="#aaa79f" stroke-width=".9"/>';
-    RING.forEach((p,i)=>{const [x,y]=xy(...p);h+='<polygon points="'+hexPts(x,y,.34*D)+'" fill="'+PRINT_GRAY[i]+'"'+(i===0?' stroke="#c9c9c9" stroke-width=".6"':'')+'><title>'+describe({kind:"gray",i}).name+'</title></polygon>';});
-    h+='</g>';
-  }
-  if(!grill.on) h+='<polygon points="'+ptsStr(SLOTS[sel].hole)+'" fill="none" stroke="'+SEL+'" stroke-width="2.4" stroke-dasharray="7 4" pointer-events="none"/>';
+  h+='<polygon class="slot'+(dropSlot===GRAY_SEL?" drop":"")+'" id="grayHome" points="'+hexPts(0,0,NEUTRAL_R)+'"/>';
+  if(useGray) h+='<path id="grayStem" class="stem'+(sel===GRAY_SEL?" sel":"")+'" d="'+stemPath()+'"/>'+neutralSvg();
+  const picked=sel===GRAY_SEL?(useGray?hexPts(0,0,NEUTRAL_R*1.1):""):ptsStr(SLOTS[sel].hole);
+  // the picked piece gets a plain line; dashes are kept for the place where a piece in the air will land
+  if(!grill.on&&picked) h+='<polygon id="pickMark" points="'+picked+'" fill="none" stroke="'+SEL+'" stroke-width="1.6" pointer-events="none"/>';
   if(grill.on) h+=grillSvg();
-  board.forEach((c,k)=>{if(c) h+=tabSvg(k);}); // handles last, so the grill never covers them
+  board.forEach((c,k)=>{if(c) h+=tabSvg(k);}); // buttons last, so the grill never covers them
+  if(useGray) h+=grayTabSvg();
+  // the landing place of a piece in the air, above everything, so that it shows through the grill too
+  h+='<polygon id="dropMark" points="'+dropPoints()+'" fill="none" stroke="'+SEL+'" stroke-width="2.2" stroke-dasharray="6 4" pointer-events="none" visibility="'+(dropSlot<0?"hidden":"visible")+'"/>';
   boardSvg.innerHTML=h;
 }
-function highlightDrop(){boardSvg.querySelectorAll(".slot").forEach(p=>p.classList.toggle("drop",+p.dataset.slot===dropSlot));}
+const dropPoints=()=>dropSlot===GRAY_SEL?hexPts(0,0,NEUTRAL_R):dropSlot>=0?ptsStr(SLOTS[dropSlot].hole):"";
+function highlightDrop(){
+  boardSvg.querySelectorAll(".slot").forEach(p=>p.classList.toggle("drop",p.id==="grayHome"?dropSlot===GRAY_SEL:+p.dataset.slot===dropSlot));
+  const m=$("dropMark");if(m){m.setAttribute("points",dropPoints());m.setAttribute("visibility",dropSlot<0?"hidden":"visible");}
+}
 
 // ---------- wheel ----------
 const wheelSvg=$("wheel");
@@ -617,9 +702,13 @@ function useFamily(id){
 
 // ---------- tray and tools ----------
 const trayEl=$("tray"), ghost=$("ghost");
-function miniCardSvg(h){
-  let s='<svg viewBox="-30 -27 60 52" aria-hidden="true"><polygon points="0,-24 26.5,21.5 -26.5,21.5" fill="'+PAPER+'" stroke="#aaa79f" stroke-width="1.1" stroke-linejoin="round"/>';
-  for(let x=1;x<=4;x++)for(let y=0;y<x;y++){const r=x-1,cx=(y-r/2)*11,cy=-12+r*10.2;s+='<polygon points="'+hexPts(cx,cy,4.6)+'" fill="'+PRINT[h][""+x+y]+'"/>';}
+// A card drawn small: lightest tint on top, full color bottom left, darkest shade bottom right. The second card
+// of a hue is its mirror image. `only` (a set of "xy" names) draws the triangle map: those spots filled, the rest hollow.
+const miniSpot=(x,y)=>{const r=x-1;return [(y-r/2)*11,-12+r*10.2];};
+function miniCardSvg(h,mirrored,only){
+  let s='<svg viewBox="-30 -27 60 52" aria-hidden="true">'+(only?"":'<polygon points="0,-24 26.5,21.5 -26.5,21.5" fill="'+PAPER+'" stroke="#aaa79f" stroke-width="1.1" stroke-linejoin="round"/>');
+  for(const [x,y] of CELLS){const [cx,cy]=miniSpot(x,y),name=mirrored?""+(4-y)+(4-x):""+x+y,on=!only||only.has(name);
+    s+='<polygon points="'+hexPts(cx,cy,only?4.9:4.6)+'" fill="'+(on?PRINT[h][name]:"none")+'"'+(only?' stroke="'+(on?"#2b2b29":"#b3b0a8")+'" stroke-width="'+(on?1:.8)+'"':"")+'/>';}
   return s+'</svg>';
 }
 function miniGrillSvg(){
@@ -631,15 +720,20 @@ function miniGraySvg(){
   return '<svg viewBox="-30 -27 60 52" aria-hidden="true"><polygon points="'+hexPts(0,-1,16.5)+'" fill="'+PAPER+'" stroke="#aaa79f" stroke-width="1.1" stroke-linejoin="round"/>'+
     RING.map((p,i)=>{const [x,y]=xy(...p);return '<polygon points="'+hexPts(x*.34,y*.34-1,4.1)+'" fill="'+PRINT_GRAY[i]+'"/>';}).join("")+'</svg>';
 }
-// The tray holds every piece: the grill, the gray center and the eleven cards. A piece that is on the board is faded here.
+// The tray holds every piece, two to a column: the grill over the gray center, then each hue's two cards
+// (the lower one is the mirror image, as Donahue prints them). A piece that is on the board is faded here.
 const trayPiece=name=>trayEl.querySelector('[data-piece="'+name+'"]');
+const trayCard=(h,copy)=>trayEl.querySelector('[data-card="'+h+'"][data-copy="'+(copy?1:0)+'"]');
 function buildTray(){
-  trayEl.innerHTML='<div class="pieces"><button class="mini piece" data-piece="grill"></button><button class="mini piece" data-piece="gray"></button></div>'+
-    '<div class="cards">'+HUES.map(h=>'<button class="mini" data-card="'+h+'">'+miniCardSvg(h)+h+'</button>').join("")+'</div>';
+  trayEl.innerHTML='<div class="tcol pieces"><button class="mini piece" data-piece="grill"></button><button class="mini piece" data-piece="gray"></button></div>'+
+    HUES.map(h=>'<div class="tcol">'+[0,1].map(c=>'<button class="mini" data-card="'+h+'" data-copy="'+c+'">'+miniCardSvg(h,c===1)+'</button>').join("")+'<span class="tname" aria-hidden="true">'+h+'</span></div>').join("");
 }
+// The spot in the tray where a piece in the air would go back to: it lights up, as a slot on the board does.
+function lightTray(el){for(const b of trayEl.querySelectorAll(".mini.drop"))if(b!==el)b.classList.remove("drop");if(el)el.classList.add("drop");}
 function drawTray(){
-  const on=new Set(board.filter(Boolean).map(c=>c.hue));
-  for(const b of trayEl.querySelectorAll("[data-card]")){const h=b.dataset.card,o=on.has(h);b.classList.toggle("on",o);b.setAttribute("aria-label",NAMES[h]+" card"+(o?", on the board":""));b.title=NAMES[h]+(o?" (on the board)":"");}
+  const on=new Set(board.filter(Boolean).map(c=>c.hue+copyOf(c)));
+  for(const b of trayEl.querySelectorAll("[data-card]")){const h=b.dataset.card,c=+b.dataset.copy,o=on.has(h+c),name=NAMES[h]+" card"+(c?", mirror image":"");
+    b.classList.toggle("on",o);b.setAttribute("aria-label",name+(o?", on the board":""));b.title=name+(o?" (on the board)":"");}
   const g=trayPiece("grill"),n=trayPiece("gray");
   g.innerHTML=miniGrillSvg()+"Grill";g.classList.toggle("on",grill.on);
   g.setAttribute("aria-label",grill.on?"Grill, on the board. Press to lift it off.":"Grill, off the board. Press to lay it.");
@@ -657,19 +751,35 @@ function drawTools(){
 }
 function setGrill(on){if(grill.on===on)return;grill.on=on;refresh();say(on?"Laid the grill on the board.":"Took the grill off the board.");}
 function setGray(on){if(useGray===on)return;useGray=on;refresh();say(on?"Put the gray center on the board.":"Took the gray center off the board.");}
-function putCard(h,k){
-  const from=board.findIndex(c=>c&&c.hue===h);
+// Each hue has two cards. The second comes out of the tray as the mirror image of the first.
+function putCard(h,k,copy=0){
+  if(!(k>=0&&k<6))k=Math.max(0,board.findIndex(c=>!c));
+  const from=board.findIndex(c=>c&&c.hue===h&&copyOf(c)===copy);
   if(from===k){sel=k;refresh();return;}
-  const card=from>=0?board[from]:{hue:h,perm:2};
+  const card=from>=0?board[from]:copy?{hue:h,perm:4,copy:1}:{hue:h,perm:2};
   if(from>=0) board[from]=null;
   board[k]=card;sel=k;refresh();say("Put "+h+" in the "+SLOT_NAMES[k]+" slot.");
 }
 function turnCard(k,deg){const c=board[k];if(!c)return;c.perm=snapPerm(k,c.perm,deg);sel=k;refresh();}
+// A short "turned over" blink. It must leave no style behind: a leftover transform-origin would move the
+// pivot of the next turn.
+function blink(g){
+  if(!g||reduceMotion())return;
+  g.style.transformBox="fill-box";g.style.transformOrigin="center";
+  const a=g.animate([{transform:"scale(.9)",opacity:.35},{transform:"scale(1)",opacity:1}],{duration:170,easing:"ease-out"});
+  a.onfinish=a.oncancel=()=>{g.style.transformBox="";g.style.transformOrigin="";};
+}
 function mirrorCard(k){
   const c=board[k];if(!c)return;const P=PERMS[c.perm];
   c.perm=permIndex([P[0],P[2],P[1]]);sel=k;refresh();
-  if(!reduceMotion()){const g=boardSvg.querySelector('.card[data-card-slot="'+k+'"]');if(g){g.style.transformBox="fill-box";g.style.transformOrigin="center";g.animate([{transform:"scale(.9)",opacity:.35},{transform:"scale(1)",opacity:1}],{duration:170,easing:"ease-out"});}}
+  blink(boardSvg.querySelector('.card[data-card-slot="'+k+'"]'));
   say("Turned the "+NAMES[c.hue]+" card over.");
+}
+function turnGray(steps){if(!useGray)return;ring.r=mod(ring.r+steps,6);sel=GRAY_SEL;refresh();}
+function mirrorGray(){
+  if(!useGray)return;ring.f=!ring.f;sel=GRAY_SEL;refresh();
+  blink(boardSvg.querySelector(".neutral"));
+  say("Turned the gray center over: its grays now run the other way round.");
 }
 function mirrorGrill(){
   if(!grill.on)return;grill.f=!grill.f;refresh();
@@ -679,7 +789,7 @@ function mirrorGrill(){
 
 // ---------- undo: every settled change to the pieces is remembered ----------
 let UNDO=[],lastState=null,HOLD=false;
-const piecesState=()=>JSON.stringify({board,grill,useGray,tone});
+const piecesState=()=>JSON.stringify({board,grill,useGray,ring,tone});
 function record(){
   if(drag||HOLD)return;
   const now=piecesState();
@@ -688,16 +798,53 @@ function record(){
 }
 function undo(){
   if(drag||!UNDO.length)return;
-  const s=JSON.parse(UNDO.pop());board=s.board;grill=s.grill;useGray=s.useGray;tone=s.tone;
+  const s=JSON.parse(UNDO.pop());board=s.board;grill=s.grill;useGray=s.useGray;ring=ringOf(s);tone=s.tone;
   lastState=piecesState();refresh();say("Took back the last change.");
 }
 
 // ---------- scheme panel ----------
 let KEPT=[], storeOK=true;
-const arrangement=()=>({board:board.map(c=>c&&{hue:c.hue,perm:c.perm}),grill:{...grill},sel,rho,keyHue,cycle:{...cycle},useGray,tone});
+const arrangement=()=>({board:tidyBoard(board),grill:{...grill},sel,rho,keyHue,cycle:{...cycle},useGray,ring:{...ring},tone});
 function applyArrangement(a){
-  board=a.board.map(c=>c&&HUES.includes(c.hue)?{hue:c.hue,perm:c.perm}:null);grill={...a.grill};sel=a.sel||0;
-  rho=a.rho;keyHue=a.keyHue;cycle=a.cycle?{...a.cycle}:{id:null,i:0};useGray=grayOf(a);tone=toneOf(a.tone);
+  board=tidyBoard(a.board||[]);grill={...a.grill};sel=a.sel>=0&&a.sel<=GRAY_SEL?a.sel:0;
+  rho=a.rho;keyHue=a.keyHue;cycle=a.cycle?{...a.cycle}:{id:null,i:0};useGray=grayOf(a);ring=ringOf(a);tone=toneOf(a.tone);
+}
+// What Miller's wheel calls the hues that are on the board: a family whose marks point at exactly these hues,
+// or one that these hues are part of.
+const FAM_STEPS=FAM.map(f=>f.marks.map(m=>mod(Math.round(m-f.marks[0]),11)));
+const FAM_PHRASE={near:"near complements",split:"a split complement",triad:"a triad",anal:"an analogous set",tetrad:"a tetrad",four:"a four/seven pair"};
+function harmonyOf(hs){
+  let part=null;
+  for(const id of ["near","four","anal","triad","tetrad","split"]){
+    const fi=FAM.findIndex(f=>f.id===id);
+    for(let n=0;n<11;n++){
+      const set=new Set(FAM_STEPS[fi].map(d=>mod(d+n,11)));
+      if(!hs.every(h=>set.has(h)))continue;
+      if(set.size===hs.length)return {fam:FAM[fi],exact:true};
+      part=part||{fam:FAM[fi],exact:false};
+    }
+  }
+  return part;
+}
+function harmonyLine(){
+  const hs=[...new Set(board.filter(Boolean).map(c=>HUES.indexOf(c.hue)))].sort((a,b)=>a-b);
+  if(!hs.length)return "";
+  const names=hs.map(i=>HUES[i]).join(", ");
+  if(hs.length===1)return "One hue on the board ("+names+"): a scheme of its tints and shades.";
+  const m=harmonyOf(hs);
+  if(!m)return "Hues on the board: "+names+". Miller's wheel has no mark that joins them.";
+  return "Hues on the board: "+names+(m.exact?": ":", part of ")+FAM_PHRASE[m.fam.id]+" on Miller's wheel.";
+}
+// The triangle map: one small triangle for each hue on the board, with the spots that show in the windows filled in.
+function mapHtml(v){
+  const hues=[...new Set(board.filter(Boolean).map(c=>c.hue))].sort((a,b)=>HUES.indexOf(a)-HUES.indexOf(b));
+  if(!grill.on||(!hues.length&&!useGray))return "";
+  let h=hues.map(hu=>{const only=new Set(v.filter(e=>e.kind==="card"&&e.hue===hu).map(e=>""+e.x+e.y));
+    return '<div class="tri" data-map="'+hu+'" title="'+NAMES[hu]+": "+only.size+' of its 10 colors show">'+miniCardSvg(hu,false,only)+'<span>'+hu+'</span></div>';}).join("");
+  if(useGray){const on=new Set(v.filter(e=>e.kind==="gray").map(e=>e.i));
+    h+='<div class="tri" data-map="gray" title="Gray center: '+on.size+' of its 6 grays show"><svg viewBox="-30 -27 60 52" aria-hidden="true">'+
+      PRINT_GRAY.map((g,i)=>'<polygon points="'+hexPts(0,-21.5+i*8.3,4.4)+'" fill="'+(on.has(i)?g:"none")+'" stroke="'+(on.has(i)?"#2b2b29":"#b3b0a8")+'" stroke-width="'+(on.has(i)?1:.8)+'"/>').join("")+'</svg><span>Gray</span></div>';}
+  return h;
 }
 try{
   const v2=localStorage.getItem("ncc-kept-v2");
@@ -725,8 +872,11 @@ function drawScheme(){
   const v=sortedVisible();
   const chipsHtml=v.map(e=>'<div style="background:'+e.hex+'"></div>').join("");
   $("strip").innerHTML=chipsHtml;$("miniStrip").innerHTML=chipsHtml;
-  const preview=drag&&(drag.type==="grill"||drag.type==="turnGrill"||drag.type==="turnCard");
+  const preview=drag&&(drag.type==="grill"||drag.type==="turnGrill"||drag.type==="turnCard"||drag.type==="turnGray");
   $("count").textContent=drag&&drag.leaving?"Let go to take the grill off the board.":grill.on?((preview?"Nearest scheme · ":"")+v.length+" of 14 windows show a color"):"The grill is off the board. Lay it to see a scheme.";
+  $("harmony").textContent=harmonyLine();
+  const map=mapHtml(v),mapEl=$("map");mapEl.innerHTML=map;$("mapKey").hidden=!map;
+  mapEl.style.setProperty("--w",[0,62,62,62,62,50,41,35][mapEl.children.length]+"px"); // fewer triangles are drawn larger
   $("swatches").innerHTML=v.length?v.map(e=>{const d=describe(e);return '<li data-window="'+e.win+'"><i style="background:'+e.hex+'"></i><span>'+d.name+'<small>'+d.detail+'</small></span><button data-hex="'+e.hex+'" title="Copy">'+e.hex+'</button></li>';}).join(""):(grill.on?'<li class="empty">No colors under the windows. Slide the grill or add cards.</li>':"");
   ["keep","copy","share","savePng"].forEach(id=>$(id).disabled=!v.length);
   const te=$("tineye");
@@ -774,34 +924,105 @@ async function savePicture(){
     setTimeout(()=>URL.revokeObjectURL(a.href),5000);say("Downloading new-color-culler-scheme.png.");},"image/png");
 }
 
-// ---------- share links: the address holds the arrangement ----------
+// ---------- the tour: five ideas, a step each. The wording is ours, from Miller's patents; her booklet is lost. ----------
+let tour=0;   // 0: no tour; 1-5: the step that is open
+const allBut=id=>new Set(FAM.map(f=>f.id).filter(x=>x!==id));
+const PAIR='<span class="pair" aria-hidden="true"><i></i><i></i></span>';
+// A grill position that puts both halves of the double window on one card, with as many windows showing as can be.
+function findDouble(b){
+  const W=buildWorld(b,true,{r:0,f:false});let best=null,most=-1;
+  for(let r=0;r<6;r++)for(const f of [false,true])for(let q=-6;q<=6;q++)for(let s=-6;s<=6;s++){
+    if(Math.abs(q+s)>6)continue;
+    const g={on:true,q,s,r,f},a=W.get(key(...winWorld(WIN[12],g))),c=W.get(key(...winWorld(WIN[13],g)));
+    if(!a||!c||a.kind!=="card"||c.kind!=="card"||a.slot!==c.slot)continue;
+    const n=visibleIn(W,g).length-(Math.abs(q)+Math.abs(s)+Math.abs(q+s))*.02-(f?.3:0)-r*.01;
+    if(n>most){most=n;best=g;}
+  }
+  return best;
+}
+const TOUR=[
+  {title:"Near complements",
+   text:"Eleven hues leave no hue exactly opposite another, so every hue has two near complements. Red's are blue-green and green: the two solid bars on the disc point to them in turn.",
+   acts:'<button data-partner="BG">'+PAIR+'Red + blue-green</button><button data-partner="G">'+PAIR+'Red + green</button>',
+   setup(){HIDDEN=allBut("near");grill={on:true,q:0,s:1,r:0,f:false};tryPartner("BG");}},
+  {title:"A triad",
+   text:"Three hues spread round the wheel. The disc's three triangles sit 4, 4 and 3 steps apart, as near to equal as eleven hues allow. Press Triad again and they swing round to red's next triad.",
+   setup(){HIDDEN=allBut("triad");keyHue=0;cycle={id:null,i:0};grill={on:true,q:0,s:0,r:0,f:false};famClick("triad");useFamily("triad");}},
+  {title:"Turn a card over",
+   text:"Turning a card over swaps its tints and its shades. Every window over it trades a light color for the dark one of the same strength, and the full color stays where it was. Press the button and watch red change in the scheme.",
+   acts:'<button data-act="flipRed">Turn the red card over</button>',
+   setup(){HIDDEN=new Set();grill={on:true,q:0,s:1,r:0,f:false};tryPartner("BG");}},
+  {title:"The double window",
+   text:"Two of the grill's windows touch. They show two colors that lie side by side on one card. Miller's patent keeps this pair for “colors which are only one shade apart.”",
+   setup(){HIDDEN=new Set();keyHue=0;cycle={id:null,i:0};board=[{hue:"R",perm:2},null,null,{hue:"BG",perm:2},null,null];grill=findDouble(board);sel=0;drawWheel();refresh();}},
+  {title:"One scheme, three grills",
+   text:"The same color looks different against a different ground. Miller's patent says the kit is also for studying “the relativity of color.” Change the grill from white to gray to black: nothing in the scheme changes but how it looks.",
+   acts:'<button data-tone="white">White grill</button><button data-tone="gray">Gray grill</button><button data-tone="black">Black grill</button><span class="hint">The gray and black grills are our addition.</span>',
+   setup(){HIDDEN=new Set();keyHue=0;cycle={id:null,i:0};grill={on:true,q:0,s:0,r:0,f:false};tone="gray";famClick("tetrad");useFamily("tetrad");}},
+];
+function drawTour(){
+  $("howSteps").hidden=!!tour;$("tourPane").hidden=!tour;$("shareAsk").hidden=true;
+  if(!tour)return;
+  const t=TOUR[tour-1];
+  $("tourTitle").textContent="Tour "+tour+" of "+TOUR.length+" · "+t.title;
+  $("tourText").textContent=t.text;
+  $("tourActs").innerHTML=t.acts||"";$("tourActs").hidden=!t.acts;
+  $("tourBack").disabled=tour===1;
+  $("tourNext").textContent=tour===TOUR.length?"Finish":"Next ▶";
+  document.querySelectorAll("[data-step]").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.step===tour)));
+}
+// Open step n and set the pieces out for it; n = 0 ends the tour and puts every mark back on the disc.
+function goTour(n){
+  tour=n>=1&&n<=TOUR.length?n:0;
+  if(tour)TOUR[tour-1].setup();else{HIDDEN=new Set();drawWheel();}
+  drawTour();drawLesson();drawTools();syncHash();
+}
+
+// ---------- share links: the address holds the arrangement, and the tour step if the tour is open ----------
 let hashSync=false,hashTimer=0;
-function encodeState(){
-  const p=["cards="+board.map(c=>c?c.hue+c.perm:"").join(","),"grill="+[grill.on?1:0,grill.q,grill.s,grill.r,grill.f?1:0].join(","),"wheel="+keyHue+","+Math.round(rho*100)/100];
-  if(!useGray)p.push("gray=0");if(tone!=="white")p.push("tone="+tone);if(sel)p.push("slot="+sel);
+function encodeState(withTour=true){
+  const p=["cards="+board.map(c=>c?c.hue+c.perm+(c.copy?"b":""):"").join(","),"grill="+[grill.on?1:0,grill.q,grill.s,grill.r,grill.f?1:0].join(","),"wheel="+keyHue+","+Math.round(rho*100)/100];
+  if(!useGray)p.push("gray=0");if(ring.r||ring.f)p.push("ring="+ring.r+","+(ring.f?1:0));
+  if(tone!=="white")p.push("tone="+tone);if(sel)p.push("slot="+sel);
   if(HIDDEN.size)p.push("marks="+FAM.map(f=>shown(f)?1:0).join(""));
+  if(withTour&&tour)p.push("tour="+tour);
   return p.join("&");
 }
 function decodeState(hash){
   let p;try{p=new URLSearchParams(String(hash).replace(/^#/,""));}catch(e){return false;}
   const cards=(p.get("cards")||"").split(",");if(cards.length!==6)return false;
-  const seen=new Set();
-  board=cards.map(s=>{const m=/^([A-Z]{1,2})([0-5])$/.exec(s);if(!m||!HUES.includes(m[1])||seen.has(m[1]))return null;seen.add(m[1]);return {hue:m[1],perm:+m[2]};});
+  board=tidyBoard(cards.map(s=>{const m=/^([A-Z]{1,2})([0-5])(b?)$/.exec(s);return m?{hue:m[1],perm:+m[2],copy:m[3]?1:0}:null;}));
   const g=(p.get("grill")||"").split(",").map(Number),okInt=v=>Number.isInteger(v)&&Math.abs(v)<=6;
   if(g.length===5&&okInt(g[1])&&okInt(g[2])&&Math.abs(g[1]+g[2])<=6&&Number.isInteger(g[3])&&g[3]>=0&&g[3]<6) grill={on:g[0]!==0,q:g[1],s:g[2],r:g[3],f:g[4]===1};
   const w=(p.get("wheel")||"").split(",").map(Number);
   if(w.length===2&&Number.isInteger(w[0])&&w[0]>=0&&w[0]<11&&Number.isFinite(w[1])){keyHue=w[0];rho=mod(w[1],11);cycle={id:null,i:0};}
   useGray=p.get("gray")!=="0";tone=toneOf(p.get("tone"));
-  const s=Number(p.get("slot")||0);sel=Number.isInteger(s)&&s>=0&&s<6?s:0;
+  const rg=(p.get("ring")||"").split(",").map(Number);
+  ring=rg.length===2&&Number.isInteger(rg[0])?{r:mod(rg[0],6),f:rg[1]===1}:{r:0,f:false};
+  const s=Number(p.get("slot")||0);sel=Number.isInteger(s)&&s>=0&&s<=GRAY_SEL?s:0;
   const mk=p.get("marks")||"";HIDDEN=new Set();
   if(/^[01]{6}$/.test(mk))FAM.forEach((f,i)=>{if(mk[i]==="0")HIDDEN.add(f.id);});
+  const tn=Number(p.get("tour")||0);tour=Number.isInteger(tn)&&tn>=1&&tn<=TOUR.length?tn:0;
   return true;
 }
+// Open what the address asks for: a whole arrangement, or only a tour step (#tour=3), or the grill off (#lifted).
+function openHash(hash){
+  if(decodeState(hash))return;
+  if(/lifted/.test(hash))grill.on=false;
+  const m=/(?:^#?|&)tour=(\d)$|(?:^#?|&)tour=(\d)&/.exec(String(hash)),n=m?+(m[1]||m[2]):0;
+  if(n>=1&&n<=TOUR.length){tour=n;TOUR[n-1].setup();}
+}
 function syncHash(){if(!hashSync)return;clearTimeout(hashTimer);hashTimer=setTimeout(()=>{try{history.replaceState(null,"","#"+encodeState());}catch(e){}},250);}
-function shareLink(){
-  const url=location.href.split("#")[0]+"#"+encodeState();
+function shareLink(withTour){
+  const url=location.href.split("#")[0]+"#"+encodeState(withTour);
   clearTimeout(hashTimer);try{history.replaceState(null,"","#"+encodeState());}catch(e){}
-  copyText(url,"Link copied. It opens this arrangement.");
+  $("shareAsk").hidden=true;
+  copyText(url,withTour&&tour?"Link copied. It opens the tour at step "+tour+", with this arrangement.":"Link copied. It opens this arrangement.");
+}
+// While the tour is open, Share link first asks whether the link should open the tour too.
+function askShare(){
+  if(!tour){shareLink(false);return;}
+  $("shareTour").textContent="Yes, at step "+tour;$("shareAsk").hidden=false;$("shareTour").focus();
 }
 
 function refresh(){if(drag&&drag.type==="grill")finishGrill(false);record();WORLD=buildWorld();drawBoard();drawTray();drawTools();drawLesson();drawScheme();syncHash();}
@@ -843,7 +1064,7 @@ function startGrillDrag(ev,node){
 }
 // The grill dragged from the tray reaches the board: lay it under the pointer and carry on as a grill drag.
 function adoptGrill(ev){
-  const id=drag.id,homeQ=grill.q,homeS=grill.s,wasOn=grill.on;drag=null;hideGhost();
+  const id=drag.id,homeQ=grill.q,homeS=grill.s,wasOn=grill.on;drag=null;hideGhost();lightTray(null);
   const [cx,cy]=boundedCenter(...svgPoint(boardSvg,ev.clientX,ev.clientY)),[q,s]=stepAt(cx,cy);
   grill.on=true;grill.q=q;grill.s=s;HOLD=true;refresh();HOLD=false;
   const node=$("grill");node.setAttribute("transform","translate("+cx+" "+cy+")");
@@ -870,18 +1091,20 @@ function finishGrill(animate){
   }
   const [x,y]=xy(grill.q,grill.s);
   d.node.setAttribute("transform","translate("+x+" "+y+")");
-  seatGrillButtons(d.node);
+  seatGrillButtons(d.node);redrawGrayParts();
   if(animate&&Math.hypot(x-d.cx,y-d.cy)>.2&&!reduceMotion())
     d.node.animate([{transform:"translate("+d.cx+"px,"+d.cy+"px)"},{transform:"translate("+x+"px,"+y+"px)"}],{duration:130,easing:"cubic-bezier(.18,.75,.22,1)"});
   record();drawTray();drawTools();drawScheme();syncHash();
 }
 function startTurn(ev,what,k){
-  const center=what==="grill"?xy(grill.q,grill.s):SLOTS[k].g;
+  const center=what==="grill"?xy(grill.q,grill.s):what==="gray"?[0,0]:SLOTS[k].g;
   const [x,y]=svgPoint(boardSvg,ev.clientX,ev.clientY);
-  const node=what==="grill"?$("grillSpin"):boardSvg.querySelector('.card[data-card-slot="'+k+'"]');
-  drag={type:what==="grill"?"turnGrill":"turnCard",id:ev.pointerId,k,center,last:Math.atan2(y-center[1],x-center[0]),delta:0,moved:false,sx:ev.clientX,sy:ev.clientY,node,
-    startR:grill.r,startPerm:what==="grill"?null:board[k].perm,button:what==="grill"?boardSvg.querySelector("[data-gturn]"):null,corner:GB.turn};
-  if(what==="card"&&sel!==k){sel=k;boardSvg.querySelectorAll(".tab").forEach((t,i)=>t.classList.toggle("sel",t.querySelector("[data-turn]")?.dataset.turn===String(k)));}
+  const node=what==="grill"?$("grillSpin"):what==="gray"?boardSvg.querySelector(".neutral"):boardSvg.querySelector('.card[data-card-slot="'+k+'"]');
+  if(node){node.getAnimations().forEach(a=>a.cancel());node.style.transformBox="";node.style.transformOrigin="";} // nothing left behind may move the pivot
+  drag={type:what==="grill"?"turnGrill":what==="gray"?"turnGray":"turnCard",id:ev.pointerId,k,center,last:Math.atan2(y-center[1],x-center[0]),delta:0,moved:false,sx:ev.clientX,sy:ev.clientY,node,
+    startR:grill.r,startRing:ring.r,startPerm:what==="card"?board[k].perm:null,button:what==="grill"?boardSvg.querySelector("[data-gturn]"):null,corner:GB.turn};
+  const pick=what==="card"?k:what==="gray"?GRAY_SEL:sel;
+  if(sel!==pick){sel=pick;boardSvg.querySelectorAll(".tab").forEach(t=>{const h=t.querySelector("[data-turn]");t.classList.toggle("sel",h?+h.dataset.turn===sel:sel===GRAY_SEL);});}
   capture(boardSvg,ev.pointerId);boardSvg.classList.add("dragging");ev.preventDefault();
 }
 const buttonAt=(corner,deg)=>{const p=cornerAt(corner);return (deg?"rotate("+f2(deg)+") ":"")+"translate("+f2(p[0])+","+f2(p[1])+")"+scaled();};
@@ -894,6 +1117,9 @@ function followTurn(ev){
     drag.node&&drag.node.setAttribute("transform","rotate("+f2(60*drag.startR+drag.delta)+")");
     drag.button&&drag.button.setAttribute("transform",buttonAt(drag.corner,drag.delta)); // the button rides round with the grill
     const r=mod(drag.startR+Math.round(drag.delta/60),6);if(r!==grill.r){grill.r=r;drawScheme();}
+  }else if(drag.type==="turnGray"){
+    drag.node&&drag.node.setAttribute("transform","rotate("+f2(drag.delta)+")");
+    const r=mod(drag.startRing+Math.round(drag.delta/60),6);if(r!==ring.r){ring.r=r;WORLD=buildWorld();drawScheme();}
   }else{
     const g=SLOTS[drag.k].g;drag.node&&drag.node.setAttribute("transform","rotate("+f2(drag.delta)+" "+f2(g[0])+" "+f2(g[1])+")");
     const perm=snapPerm(drag.k,drag.startPerm,drag.delta);if(perm!==board[drag.k].perm){board[drag.k].perm=perm;WORLD=buildWorld();drawScheme();}
@@ -902,13 +1128,13 @@ function followTurn(ev){
 function finishTurn(){
   const d=drag;drag=null;boardSvg.classList.remove("dragging");
   if(!d.moved){ // a click: one step clockwise, and the button stays under the pointer
-    if(d.type==="turnGrill")grill.r=mod(d.startR+1,6);else board[d.k].perm=snapPerm(d.k,d.startPerm,120);
+    if(d.type==="turnGrill")grill.r=mod(d.startR+1,6);else if(d.type==="turnGray")ring.r=mod(d.startRing+1,6);else board[d.k].perm=snapPerm(d.k,d.startPerm,120);
     refresh();return;
   }
-  const step=d.type==="turnGrill"?60:120,target=Math.round(d.delta/step)*step;
+  const step=d.type==="turnCard"?120:60,target=Math.round(d.delta/step)*step;
   if(d.type==="turnGrill"){GB.turn=mod(d.corner+target/60,6);d.button&&d.button.setAttribute("transform",buttonAt(GB.turn,0));}
   if(d.node&&!reduceMotion()&&Math.abs(target-d.delta)>.5){
-    const base=d.type==="turnGrill"?60*d.startR:0,g=d.type==="turnGrill"?[0,0]:SLOTS[d.k].g;
+    const base=d.type==="turnGrill"?60*d.startR:0,g=d.type==="turnCard"?SLOTS[d.k].g:[0,0];
     d.node.removeAttribute("transform");d.node.style.transformBox="view-box";d.node.style.transformOrigin=g[0]+"px "+g[1]+"px";
     const anim=d.node.animate([{transform:"rotate("+(base+d.delta)+"deg)"},{transform:"rotate("+(base+target)+"deg)"}],{duration:140,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
     anim.onfinish=()=>refresh();
@@ -926,7 +1152,7 @@ function moveGhost(x,y){ghost.style.transform="translate("+(x-43)+"px,"+(y-38)+"
 function hideGhost(){ghost.hidden=true;ghost.classList.remove("away");}
 // Pieces picked up from the board (the grill must be off): a card, or the gray center.
 function startCardMove(ev,k){
-  drag={type:"moveCard",id:ev.pointerId,k,hue:board[k].hue,sx:ev.clientX,sy:ev.clientY,moved:false};
+  drag={type:"moveCard",id:ev.pointerId,k,hue:board[k].hue,copy:copyOf(board[k]),sx:ev.clientX,sy:ev.clientY,moved:false};
   capture(boardSvg,ev.pointerId);ev.preventDefault();
 }
 function startGrayMove(ev){
@@ -936,25 +1162,21 @@ function startGrayMove(ev){
 function followMove(ev){
   if(!drag.moved){
     if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<DRAG_MIN)return;
-    drag.moved=true;showGhost(drag.piece==="grill"?miniGrillSvg():drag.piece==="gray"?miniGraySvg():miniCardSvg(drag.hue));
+    drag.moved=true;showGhost(drag.piece==="grill"?miniGrillSvg():drag.piece==="gray"?miniGraySvg():miniCardSvg(drag.hue,drag.copy===1));
     if(drag.type==="moveCard")boardSvg.querySelector('.card[data-card-slot="'+drag.k+'"]')?.classList.add("lifting");
     if(drag.type==="moveGray")boardSvg.querySelector(".neutral")?.classList.add("lifting");
   }
   moveGhost(ev.clientX,ev.clientY);
-  if(drag.piece==="grill"){if(nearBoard(ev,ADOPT_AT))adoptGrill(ev);return;}
-  if(drag.piece==="gray"){
-    const over=nearBoard(ev,RB*1.02);
-    ghost.classList.toggle("away",drag.type==="moveGray"&&!over);
-    $("grayHome").classList.toggle("drop",over&&!useGray);
-    return;
-  }
-  const t=slotAt(ev.clientX,ev.clientY);
-  ghost.classList.toggle("away",drag.type==="moveCard"&&t<0);
+  // One place is lit while a piece is in the air: where it would land on the board (red dashes), or else its spot in the tray.
+  if(drag.piece==="grill"){if(nearBoard(ev,ADOPT_AT))adoptGrill(ev);else lightTray(trayPiece("grill"));return;}
+  const t=drag.piece==="gray"?(nearBoard(ev,RB*1.02)?GRAY_SEL:-1):slotAt(ev.clientX,ev.clientY);
+  ghost.classList.toggle("away",t<0&&(drag.type==="moveCard"||drag.type==="moveGray"));
   if(t!==dropSlot){dropSlot=t;highlightDrop();}
+  lightTray(t>=0?null:drag.piece==="gray"?trayPiece("gray"):trayCard(drag.hue,drag.copy));
 }
 function finishMove(ev){
-  const d=drag;drag=null;hideGhost();dropSlot=-1;
-  if(!d.moved){if(d.type==="moveCard"){sel=d.k;refresh();}return;}
+  const d=drag;drag=null;hideGhost();dropSlot=-1;highlightDrop();lightTray(null);
+  if(!d.moved){if(d.type==="moveCard"){sel=d.k;refresh();}else if(d.type==="moveGray"){sel=GRAY_SEL;refresh();}return;}
   clickGuard();
   if(d.piece==="grill"){refresh();return;} // it never reached the board
   if(d.piece==="gray"){
@@ -963,7 +1185,7 @@ function finishMove(ev){
     return;
   }
   const t=slotAt(ev.clientX,ev.clientY);
-  if(d.type==="tray"){if(t>=0)putCard(d.hue,t);else refresh();return;}
+  if(d.type==="tray"){if(t>=0)putCard(d.hue,t,d.copy);else refresh();return;}
   if(t<0){board[d.k]=null;sel=d.k;refresh();say("Took "+d.hue+" off the board.");return;}
   if(t===d.k){refresh();return;}
   const other=board[t];board[t]=board[d.k];board[d.k]=other;sel=t;refresh();
@@ -977,17 +1199,19 @@ function cancelDrag(){
     drag=null;boardSvg.classList.remove("dragging");trayPiece("grill").classList.remove("drop");
     grill.on=d.wasOn;grill.q=d.homeQ;grill.s=d.homeS;refresh();return;
   }
-  drag=null;hideGhost();dropSlot=-1;boardSvg.classList.remove("dragging");
+  drag=null;hideGhost();dropSlot=-1;lightTray(null);boardSvg.classList.remove("dragging");
   if(d.type==="turnGrill")grill.r=d.startR;
+  if(d.type==="turnGray")ring.r=d.startRing;
   if(d.type==="turnCard"&&board[d.k])board[d.k].perm=d.startPerm;
   refresh();
 }
 boardSvg.addEventListener("pointerdown",ev=>{
   if(ev.button!==0||drag)return;
   const t=ev.target;
-  if(t.closest("[data-mirror],[data-gmirror]")){ev.preventDefault();return;} // handled on click
+  if(t.closest("[data-mirror],[data-gmirror],[data-nmirror]")){ev.preventDefault();return;} // handled on click
   const th=t.closest("[data-turn]");if(th){startTurn(ev,"card",+th.dataset.turn);return;}
   if(t.closest("[data-gturn]")){startTurn(ev,"grill");return;}
+  if(t.closest("[data-nturn]")){startTurn(ev,"gray");return;}
   const g=t.closest("#grill");if(grill.on&&g){startGrillDrag(ev,g);return;}
   if(grill.on)return;
   if(t.closest(".neutral")){startGrayMove(ev);return;}
@@ -997,21 +1221,23 @@ boardSvg.addEventListener("pointerdown",ev=>{
 boardSvg.addEventListener("click",ev=>{
   const m=ev.target.closest("[data-mirror]");if(m){mirrorCard(+m.dataset.mirror);return;}
   if(ev.target.closest("[data-gmirror]"))mirrorGrill();
+  else if(ev.target.closest("[data-nmirror]"))mirrorGray();
 });
 trayEl.addEventListener("pointerdown",ev=>{
   const b=ev.target.closest(".mini");if(!b||ev.button!==0||drag)return;
   drag=b.dataset.piece?{type:"trayPiece",piece:b.dataset.piece,id:ev.pointerId,sx:ev.clientX,sy:ev.clientY,moved:false}
-    :{type:"tray",id:ev.pointerId,hue:b.dataset.card,sx:ev.clientX,sy:ev.clientY,moved:false};
+    :{type:"tray",id:ev.pointerId,hue:b.dataset.card,copy:+b.dataset.copy,sx:ev.clientX,sy:ev.clientY,moved:false};
   capture(b,ev.pointerId);
 });
+const turning=()=>drag.type==="turnGrill"||drag.type==="turnCard"||drag.type==="turnGray";
 window.addEventListener("pointermove",ev=>{
   if(!drag||ev.pointerId!==drag.id)return;
-  if(drag.type==="grill")followGrill(ev);else if(drag.type==="turnGrill"||drag.type==="turnCard")followTurn(ev);else followMove(ev);
+  if(drag.type==="grill")followGrill(ev);else if(turning())followTurn(ev);else followMove(ev);
 });
 window.addEventListener("pointerup",ev=>{
   if(!drag||ev.pointerId!==drag.id)return;
   if(drag.type==="grill"){if(drag.fromTray)clickGuard();followGrill(ev);finishGrill(true);}
-  else if(drag.type==="turnGrill"||drag.type==="turnCard")finishTurn();else finishMove(ev);
+  else if(turning())finishTurn();else finishMove(ev);
 });
 window.addEventListener("pointercancel",ev=>{if(drag&&ev.pointerId===drag.id)cancelDrag();});
 window.addEventListener("blur",cancelDrag);
@@ -1039,20 +1265,24 @@ boardSvg.addEventListener("keydown",ev=>{
     if(d.turn!==undefined){turnCard(+d.turn,120);again='[data-turn="'+d.turn+'"]';}
     else if(d.mirror!==undefined){mirrorCard(+d.mirror);again='[data-mirror="'+d.mirror+'"]';}
     else if(d.gturn){grill.r=mod(grill.r+1,6);refresh();again="[data-gturn]";}
+    else if(d.nturn){turnGray(1);again="[data-nturn]";}
+    else if(d.nmirror){mirrorGray();again="[data-nmirror]";}
     else{mirrorGrill();again="[data-gmirror]";}
     boardSvg.querySelector(again)?.focus();ev.preventDefault();return;
   }
   const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-2,1],ArrowRight:[2,-1],q:[-1,0],e:[1,-1],z:[-1,1],c:[1,0]}[lower];
   if(m){if(grill.on)moveGrill(...m);ev.preventDefault();return;}
   if(/^[1-6]$/.test(k)){sel=+k-1;refresh();say("Picked the "+SLOT_NAMES[sel]+" slot"+(board[sel]?" ("+board[sel].hue+").":"."));ev.preventDefault();return;}
+  if(k==="0"){if(useGray){sel=GRAY_SEL;refresh();say("Picked the gray center.");}else say("The gray center is off the board.");ev.preventDefault();return;}
+  const gray=sel===GRAY_SEL;
   switch(lower){
     case "r":if(grill.on){grill.r=mod(grill.r+(ev.shiftKey?-1:1),6);refresh();}break;
     case "f":mirrorGrill();break;
     case "g":setGrill(!grill.on);break;
     case "n":setGray(!useGray);break;
-    case "t":turnCard(sel,ev.shiftKey?-120:120);break;
-    case "m":mirrorCard(sel);break;
-    case "Delete":case "Backspace":if(board[sel]){const h=board[sel].hue;board[sel]=null;refresh();say("Took "+h+" off the board.");}break;
+    case "t":if(gray)turnGray(ev.shiftKey?-1:1);else turnCard(sel,ev.shiftKey?-120:120);break;
+    case "m":if(gray)mirrorGray();else mirrorCard(sel);break;
+    case "Delete":case "Backspace":if(gray)setGray(false);else if(board[sel]){const h=board[sel].hue;board[sel]=null;refresh();say("Took "+h+" off the board.");}break;
     default:return;
   }
   ev.preventDefault();
@@ -1080,10 +1310,12 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
   if(b.classList.contains("mini")){
     if(suppressClick)return;
-    if(b.dataset.piece==="grill")setGrill(!grill.on);else if(b.dataset.piece==="gray")setGray(!useGray);else putCard(b.dataset.card,sel);
+    if(b.dataset.piece==="grill")setGrill(!grill.on);else if(b.dataset.piece==="gray")setGray(!useGray);else putCard(b.dataset.card,sel,+b.dataset.copy);
     return;
   }
-  if(b.dataset.partner)tryPartner(b.dataset.partner);
+  if(b.dataset.step)goTour(+b.dataset.step);
+  else if(b.dataset.act==="flipRed"){const k=board.findIndex(c=>c&&c.hue==="R");if(k>=0)mirrorCard(k);}
+  else if(b.dataset.partner)tryPartner(b.dataset.partner);
   else if(b.dataset.fam)famClick(b.dataset.fam);
   else if(b.dataset.use)useFamily(b.dataset.use);
   else if(b.dataset.tone){tone=b.dataset.tone;refresh();say(tone==="white"?"White grill, as in the kit.":"A "+tone+" grill: watch the same colors change.");}
@@ -1099,16 +1331,20 @@ document.addEventListener("click",ev=>{
     case "cClear":board=[null,null,null,null,null,null];refresh();say("Cleared the board. Undo brings the cards back.");break;
     case "keep":{const v=sortedVisible();if(v.length){KEPT.unshift({arrangement:arrangement(),hexes:v.map(e=>e.hex),labels:v.map(e=>describe(e).name),t:Date.now()});saveKept();drawScheme();say("Kept. Reopen it from the list below.");}break;}
     case "copy":copyText(sortedVisible().map(e=>e.hex).join(" "));break;
-    case "share":shareLink();break;
+    case "share":askShare();break;
+    case "shareTour":shareLink(true);break;case "sharePlain":shareLink(false);break;
+    case "tourStart":goTour(1);break;case "tourBack":goTour(tour-1);break;
+    case "tourNext":goTour(tour<TOUR.length?tour+1:0);break;case "tourEnd":goTour(0);break;
     case "savePng":savePicture();break;
   }
 });
 
 // ---------- start ----------
 const START=location.hash,SELFTEST=START==="#selftest";
-if(!SELFTEST&&!decodeState(START)&&/lifted/.test(START))grill.on=false;
 $("hueRule").innerHTML=HUES.map(h=>'<i style="background:'+PRINT[h]["40"]+'"></i>').join("");
-legend();buildTray();drawWheel();refresh();
+legend();buildTray();
+if(!SELFTEST)openHash(START);
+drawWheel();refresh();drawTour();drawLesson();drawTools();
 $("legend").addEventListener("change",ev=>{const id=ev.target.dataset.show;if(!id)return;if(ev.target.checked)HIDDEN.delete(id);else HIDDEN.add(id);drawWheel();});
 if(SELFTEST)selfTest();
 else{const on=()=>{hashSync=true;};document.addEventListener("pointerdown",on,{capture:true,once:true});document.addEventListener("keydown",on,{capture:true,once:true});}
@@ -1131,8 +1367,31 @@ async function selfTest(){
     ok(describe({hue:"R",x:4,y:0}).name==="R · ea","swatch names use Donahue's letters (R · ea is red's full color)");
     const gh=document.querySelector("#original a");
     ok($("about")&&$("how")&&gh&&gh.href.startsWith("https://github.com/JoranOmark/ShowerThoughts/issues/new"),"introduction: who Miller was, how it works, and a GitHub link for owners of an original");
+    // the tour
+    const marksOn=q=>wheelSvg.querySelectorAll(q||".mark").length;
+    $("tourStart").click();
+    ok(tour===1&&$("howSteps").hidden&&!$("tourPane").hidden&&$("tourTitle").textContent.includes("1 of 5")&&marksOn()===2&&board[0]?.hue==="R"&&board[3]?.hue==="BG","Take the tour opens step 1: red and blue-green on the board, and only the near-complement bars on the disc");
     for(const h of ["G","BG"]){const b=document.querySelector('[data-partner="'+h+'"]');b.click();
-      ok(board[0]?.hue==="R"&&board[3]?.hue===h&&aligned(FAM[0])&&famHues(FAM[0]).includes(HUES.indexOf(h))&&b.getAttribute("aria-pressed")==="true","Try it puts red with "+NAMES[h]+" on the board and lines up the wheel");}
+      ok(board[0]?.hue==="R"&&board[3]?.hue===h&&aligned(FAM[0])&&famHues(FAM[0]).includes(HUES.indexOf(h))&&b.getAttribute("aria-pressed")==="true","step 1's buttons put red with "+NAMES[h]+" on the board and line up the wheel");}
+    $("tourNext").click();
+    ok(tour===2&&board.filter(Boolean).length===3&&harmonyLine().includes("a triad")&&marksOn()===3,"step 2 sets out a triad, and the scheme names it");
+    $("tourNext").click();const redBefore=sortedVisible().filter(e=>e.hue==="R").map(e=>""+e.x+e.y);
+    document.querySelector('[data-act="flipRed"]').click();const redAfter=sortedVisible().filter(e=>e.hue==="R").map(e=>""+e.x+e.y);
+    ok(tour===3&&redBefore.length>0&&redBefore.map(n=>""+(4-n[1])+(4-n[0])).sort().join()===redAfter.sort().join()&&redBefore.join()!==redAfter.join(),"step 3's button turns the red card over, and each red in the scheme becomes its light-for-dark partner");
+    document.querySelector('[data-step="4"]').click();
+    const dw=[12,13].map(i=>WORLD.get(key(...winWorld(WIN[i]))));
+    ok(tour===4&&dw[0]&&dw[1]&&dw[0].kind==="card"&&dw[0].slot===dw[1].slot&&Math.abs(dw[0].x-dw[1].x)+Math.abs(dw[0].y-dw[1].y)<=2,"step 4 lays the double window over two neighbors on one card ("+dw.map(e=>e&&describe(e).name).join(" and ")+")");
+    $("tourNext").click();
+    ok(tour===5&&tone==="gray"&&document.querySelectorAll("#tourActs [data-tone]").length===3&&document.querySelector('#tourActs [data-tone="gray"]').getAttribute("aria-pressed")==="true","step 5 offers the three grills, starting on gray");
+    ok(encodeState().endsWith("&tour=5")&&!encodeState(false).includes("tour"),"the address carries the tour step, and a plain share link leaves it out");
+    $("share").click();const asked=!$("shareAsk").hidden&&$("shareTour").textContent.includes("5");$("sharePlain").click();
+    ok(asked&&$("shareAsk").hidden,"with the tour open, Share link first asks whether the link should open the tour too");
+    scrollTo(0,0); // the question took the focus, and the page scrolled to it: the drags below work from a still page
+    const tenc=encodeState();tour=0;tone="white";ok(decodeState("#"+tenc)&&tour===5&&tone==="gray","a link with a tour step opens that step with its arrangement");
+    tone="white";openHash("#tour=2");ok(tour===2&&board.filter(Boolean).length===3,"an address of just #tour=2 opens step 2 and sets it out");
+    drawTour();$("tourNext").click();$("tourEnd").click();
+    ok(tour===0&&!$("howSteps").hidden&&$("tourPane").hidden&&HIDDEN.size===0,"End the tour brings back How it works and every mark on the disc");
+    tone="white";refresh();
     // lattice algebra
     const pts=[[1,0],[-3,2],[4,-5]];
     ok(pts.every(p=>{const r=rot(p,6);return r[0]===p[0]&&r[1]===p[1];}),"six 60-degree turns return every point");
@@ -1164,7 +1423,6 @@ async function selfTest(){
     ok(gaps==="2333","tetrad gaps are 3, 3, 3 and 2 steps ("+tt.map(i=>HUES[i]).join("-")+")");
     let snapOK=true;const S0=snaps();rho=S0[5];for(let i=0;i<S0.length;i++){turn(1);if(!FAM.some(aligned))snapOK=false;}ok(snapOK&&S0.length===44,"every Turn stop lines up a mark ("+S0.length+" stops)");
     // marks taken off the disc
-    const marksOn=q=>wheelSvg.querySelectorAll(q||".mark").length;
     showMarks(["tetrad"]);
     ok(snaps().length===11&&marksOn()===4&&marksOn('.mark[data-mark="tetrad"]')===4,"with only the tetrad ticked, the disc shows its four squares and Turn has eleven stops");
     let onlyOK=true;for(let i=0;i<11;i++){turn(1);if(!aligned(FAM[4]))onlyOK=false;}ok(onlyOK,"each of those stops lines up the tetrad");
@@ -1238,11 +1496,24 @@ async function selfTest(){
     const pm=board[0].perm,P=PERMS[pm];
     click(boardSvg.querySelector('[data-mirror="0"]'));ok(board[0].perm===permIndex([P[0],P[2],P[1]]),"the mirror button turns the card over");
     click(boardSvg.querySelector('[data-mirror="0"]'));ok(board[0].perm===pm,"turning a card over twice returns it");
+    // after the turned-over blink, a turn must still pivot on the card's middle
+    TESTING=false;const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    mirrorCard(0);await new Promise(r=>setTimeout(r,280));TESTING=true;
+    hd=boardSvg.querySelector('[data-turn="0"]');const spot=boardSvg.querySelector('.card[data-card-slot="0"] > polygon'),[qx,qy]=centerOf(spot),[tx3,ty3]=centerOf(hd);
+    fire("pointerdown",tx3,ty3,hd);[20,40,60].forEach(d=>fire("pointermove",...around(tx3,ty3,cgx,cgy,d),boardSvg));
+    const [mx,my]=centerOf(spot),[ex2,ey2]=around(qx,qy,cgx,cgy,60);
+    fire("pointercancel",tx3,ty3,boardSvg);
+    ok(Math.hypot(mx-ex2,my-ey2)<1.5,"a card that was just turned over still turns about its own middle"+(calm?" (this browser asks for no motion, so the blink did not run)":""));
+    mirrorCard(0);
     // cards: drag from the tray, between slots and off the board
     board=[{hue:"R",perm:2},null,null,null,null,null];grill={on:true,q:0,s:0,r:0,f:false};refresh();
     const yb=document.querySelector('.mini[data-card="Y"]'),[yx,yy]=centerOf(yb),[s1x,s1y]=cl(...SLOTS[1].g);
-    fire("pointerdown",yx,yy,yb);fire("pointermove",yx+20,yy-20,document.body);fire("pointermove",s1x,s1y,document.body);
-    ok(boardSvg.querySelector('.slot[data-slot="1"]').classList.contains("drop"),"a card dragged over a slot highlights it");
+    fire("pointerdown",yx,yy,yb);fire("pointermove",yx+20,yy-20,document.body);
+    ok(yb.classList.contains("drop")&&$("dropMark").getAttribute("visibility")==="hidden","a card in the air that is not over the board lights its own place in the tray");
+    fire("pointermove",s1x,s1y,document.body);
+    const mark=$("dropMark");
+    ok(boardSvg.querySelector('.slot[data-slot="1"]').classList.contains("drop")&&mark.getAttribute("visibility")==="visible"&&mark.getAttribute("points")===ptsStr(SLOTS[1].hole)&&!mark.nextElementSibling&&!yb.classList.contains("drop"),
+      "over a slot, red dashes mark where it will land, drawn above the grill, and the tray light goes out");
     fire("pointerup",s1x,s1y,document.body);
     ok(board[1]?.hue==="Y"&&drag===null&&sel===1,"a card dragged from the tray lands in the slot under the pointer, even under the grill");
     grill.on=false;refresh();
@@ -1250,8 +1521,10 @@ async function selfTest(){
     fire("pointerdown",s1x,s1y,boardSvg.querySelector('.card[data-card-slot="1"] polygon'));fire("pointermove",s1x+15,s1y+15,document.body);fire("pointermove",s4x,s4y,document.body);fire("pointerup",s4x,s4y,document.body);
     ok(!board[1]&&board[4]?.hue==="Y","with the grill lifted, a card dragged to another slot moves there");
     const away=cl(0,-420);
-    fire("pointerdown",s4x,s4y,boardSvg.querySelector('.card[data-card-slot="4"] polygon'));fire("pointermove",s4x+10,s4y,document.body);fire("pointermove",...away,document.body);fire("pointerup",...away,document.body);
-    ok(!board.some(c=>c&&c.hue==="Y"),"a card dragged off the board goes back to the tray");
+    fire("pointerdown",s4x,s4y,boardSvg.querySelector('.card[data-card-slot="4"] polygon'));fire("pointermove",s4x+10,s4y,document.body);fire("pointermove",...away,document.body);
+    ok(yb.classList.contains("drop")&&ghost.classList.contains("away"),"a card dragged off the board lights its place in the tray, as the grill does");
+    fire("pointerup",...away,document.body);
+    ok(!board.some(c=>c&&c.hue==="Y")&&!yb.classList.contains("drop"),"a card dragged off the board goes back to the tray");
     // buttons and keys
     grill={on:true,q:0,s:0,r:0,f:false};refresh();
     boardSvg.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true}));ok(grill.q===0&&grill.s===1,"the down-arrow key slides the grill one row");
@@ -1281,14 +1554,37 @@ async function selfTest(){
     const np=trayPiece("gray");np.click();
     ok(!useGray&&[...WORLD.values()].every(e=>e.kind!=="gray")&&!np.classList.contains("on"),"pressing the gray center's spot takes it out: its six positions clear");
     const [nx,ny]=centerOf(np),[ox,oy]=cl(0,0);
-    fire("pointerdown",nx,ny,np);fire("pointermove",nx+12,ny-12,document.body);fire("pointermove",ox+20,oy+30,document.body);
-    ok($("grayHome").classList.contains("drop"),"dragged over the board, its place in the middle lights up");
+    fire("pointerdown",nx,ny,np);fire("pointermove",nx+12,ny-12,document.body);
+    const lit=np.classList.contains("drop");
+    fire("pointermove",ox+20,oy+30,document.body);
+    ok(lit&&$("grayHome").classList.contains("drop")&&$("dropMark").getAttribute("visibility")==="visible"&&$("dropMark").getAttribute("points")===hexPts(0,0,NEUTRAL_R)&&!np.classList.contains("drop"),
+      "the gray center shows the same previews as a card: its tray spot lit while it is off the board, red dashes round its place once over it");
     fire("pointerup",ox+20,oy+30,document.body);
     ok(useGray&&[...WORLD.values()].filter(e=>e.kind==="gray").length===6,"letting go puts all six grays back");
     grill.on=false;refresh();
-    fire("pointerdown",ox,oy,boardSvg.querySelector(".neutral polygon"));fire("pointermove",ox+10,oy,document.body);fire("pointermove",...away,document.body);fire("pointerup",...away,document.body);
-    ok(!useGray,"with the grill off, the gray center can be dragged off the board");
+    fire("pointerdown",ox+12,oy+25,boardSvg.querySelector(".neutral polygon"));fire("pointermove",ox+22,oy+25,document.body);fire("pointermove",...away,document.body);
+    const litOff=np.classList.contains("drop")&&ghost.classList.contains("away");
+    fire("pointerup",...away,document.body);
+    ok(litOff&&!useGray,"with the grill off, the gray center can be dragged off the board, and its tray spot lights up on the way");
     boardSvg.dispatchEvent(new KeyboardEvent("keydown",{key:"n",bubbles:true}));ok(useGray,"the N key puts it back");
+    // the gray center turns and turns over
+    const grayAt=i=>{const e=[...WORLD.values()].find(e=>e.kind==="gray"&&e.i===i);return e.q+","+e.s;};
+    ok(grayAt(0)===RING[0].join()&&grayAt(1)===RING[1].join(),"the gray center starts with its lightest gray on top, darkening clockwise");
+    hd=boardSvg.querySelector("[data-nturn]");const [ntx,nty]=centerOf(hd);
+    fire("pointerdown",ntx,nty,hd);fire("pointerup",ntx,nty,hd);
+    ok(ring.r===1&&grayAt(0)===RING[1].join()&&sel===GRAY_SEL,"a click on its turn button, beyond the board's top corner, turns it one step");
+    hd=boardSvg.querySelector("[data-nturn]");fire("pointerdown",ntx,nty,hd);[25,50,70,118].forEach(d=>fire("pointermove",...around(ntx,nty,ox,oy,d),boardSvg));fire("pointerup",...around(ntx,nty,ox,oy,118),boardSvg);
+    ok(ring.r===3&&drag===null,"dragging that button 118 degrees round turns it two more steps");
+    click(boardSvg.querySelector("[data-nmirror]"));
+    ok(ring.f===true&&grayAt(0)===RING[3].join()&&grayAt(1)===RING[2].join(),"the mirror button in its middle turns it over: the lightest gray stays put and the others run the other way");
+    click(boardSvg.querySelector("[data-nmirror]"));boardSvg.dispatchEvent(new KeyboardEvent("keydown",{key:"0",bubbles:true}));boardSvg.dispatchEvent(new KeyboardEvent("keydown",{key:"t",shiftKey:true,bubbles:true}));
+    ok(ring.f===false&&ring.r===2,"turning it over twice returns it; the 0 key picks it and T turns it");
+    const stemYs=()=>$("grayStem").getAttribute("d").split(/[MV]/).filter(Boolean).map(t=>+t.trim().split(" ").pop()),whole=stemYs();
+    grill={on:true,q:0,s:0,r:0,f:false};refresh();const hidden=!boardSvg.querySelector("[data-nmirror]")&&!!boardSvg.querySelector("[data-nturn]"),stub=stemYs();
+    ok(Math.max(...whole)===+f2(-NEUTRAL_R-3)&&stub.length===2&&stub.every(y=>y<=-172),"the line from the gray center to its turn button runs whole with the grill off, and stops at the grill's edge with it on, so no window shows a piece of it");
+    grill.q=6;grill.s=-3;refresh();
+    ok(hidden&&!!boardSvg.querySelector("[data-nmirror]"),"under the grill its mirror button is hidden; the turn button stays, and the mirror button returns when the grill slides clear");
+    ring={r:0,f:false};sel=0;grill={on:true,q:0,s:0,r:0,f:false};refresh();
     // undo
     board=[{hue:"R",perm:2},null,null,{hue:"BG",perm:2},null,null];grill={on:true,q:0,s:0,r:0,f:false};refresh();
     $("cClear").click();const cleared=!board.some(Boolean)&&!$("undo").disabled;$("undo").click();
@@ -1298,8 +1594,25 @@ async function selfTest(){
     ok(slid&&grill.q===0&&grill.s===0,"Ctrl+Z takes back a grill move");
     suppressClick=false;
     sel=1;refresh();document.querySelector('.mini[data-card="Y"]').click();ok(board[1]?.hue==="Y","pressing a tray card puts it in the picked slot");
-    document.querySelector('.mini[data-card="R"]').click();ok(board[1]?.hue==="R"&&board.filter(c=>c&&c.hue==="R").length===1,"placing R again moves the one card, not a copy");
+    document.querySelector('.mini[data-card="R"]').click();ok(board[1]?.hue==="R"&&board.filter(c=>c&&c.hue==="R").length===1,"placing the same red card again moves it");
+    // two cards of every hue
+    ok(trayEl.querySelectorAll(".tcol").length===12&&trayEl.querySelectorAll(".mini").length===24&&trayPiece("grill").parentElement===trayPiece("gray").parentElement&&trayCard("R",0).parentElement===trayCard("R",1).parentElement,
+      "the tray has twelve columns of two: the grill over the gray center, then each hue's two cards");
+    sel=2;refresh();trayCard("R",1).click();
+    ok(board[2]?.hue==="R"&&board[2].copy===1&&board[2].perm===4&&board.filter(c=>c&&c.hue==="R").length===2&&trayCard("R",1).classList.contains("on")&&trayCard("R",0).classList.contains("on"),
+      "the second red card comes out as the mirror image of the first, and both reds lie on the board");
+    const two=tidyBoard([{hue:"Y",perm:2},{hue:"Y",perm:2},{hue:"Y",perm:2},null,null,null]);
+    ok(two.filter(Boolean).length===2&&two[1].copy===1,"a hue has two cards and no more");
+    board[3]=null;refresh();
+    ok(harmonyLine().startsWith("One hue on the board (R)")&&document.querySelectorAll("#map .tri").length===2,"one hue alone is named as a scheme of its tints and shades, and its two cards share one triangle in the map");
+    board=[{hue:"R",perm:2},{hue:"RO",perm:2},null,null,null,null];const partLine=harmonyLine();
+    board=[{hue:"R",perm:2},{hue:"RO",perm:2},{hue:"YG",perm:2},null,null,null];
+    ok(partLine.includes("part of an analogous set")&&harmonyLine().includes("no mark"),"two neighbors are named as part of an analogous set, and hues the wheel does not join are named as such");
     keyHue=0;cycle={id:null,i:0};famClick("triad");useFamily("triad");ok(board.filter(Boolean).length===3,"Put on board places the three triad cards");
+    grill={on:true,q:0,s:0,r:0,f:false};refresh();
+    const tris=[...document.querySelectorAll("#map .tri")],filled=tris.reduce((n,t)=>n+t.querySelectorAll('polygon:not([fill="none"])').length,0);
+    ok(tris.map(t=>t.dataset.map).join()==="R,YG,B,gray"&&filled===visible().length&&filled>0&&harmonyLine().includes("R, YG, B: a triad")&&!$("mapKey").hidden,
+      "the triangle map draws a triangle for each hue on the board and fills exactly the spots that show in the windows ("+filled+"); the line above names the triad");
     // grill color, gray center, phone strip
     grill={on:true,q:0,s:0,r:0,f:false};refresh();const hexBefore=sortedVisible().map(e=>e.hex).join();
     document.querySelector('[data-tone="gray"]').click();
@@ -1307,11 +1620,12 @@ async function selfTest(){
     document.querySelector('[data-tone="white"]').click();
     ok($("miniStrip").children.length===$("strip").children.length&&$("strip").children.length===visible().length,"the phone strip under the board shows the same colors as the scheme");
     // share link, TinEye, picture
-    board=[{hue:"G",perm:4},null,{hue:"P",perm:1},null,null,{hue:"Y",perm:0}];grill={on:true,q:2,s:-1,r:3,f:true};useGray=false;tone="black";sel=5;keyHue=4;rho=snaps()[7];HIDDEN=new Set(["anal","four"]);refresh();
-    const enc=encodeState(),snap=()=>JSON.stringify([board,grill,useGray,tone,sel,keyHue,Math.round(rho*100)/100,[...HIDDEN].sort()]),want2=snap();
-    board=[null,null,null,null,null,null];grill={on:false,q:0,s:0,r:0,f:false};useGray=true;tone="white";sel=0;keyHue=0;rho=0;HIDDEN=new Set();
-    ok(decodeState("#"+enc)&&snap()===want2,"a share link restores the arrangement exactly, with the marks that were taken off the disc");
-    decodeState("#cards=XX9,R2,R3,,,&grill=1,99,0,0,0");ok(board.filter(Boolean).length===1&&grill.q!==99&&HIDDEN.size===0,"a damaged share link is read safely");
+    board=[{hue:"G",perm:4},{hue:"G",perm:1,copy:1},{hue:"P",perm:1},null,null,{hue:"Y",perm:0}];grill={on:true,q:2,s:-1,r:3,f:true};useGray=false;ring={r:4,f:true};tone="black";sel=5;keyHue=4;rho=snaps()[7];HIDDEN=new Set(["anal","four"]);refresh();
+    const enc=encodeState(),snap=()=>JSON.stringify([board,grill,useGray,ring,tone,sel,keyHue,Math.round(rho*100)/100,[...HIDDEN].sort()]),want2=snap();
+    board=[null,null,null,null,null,null];grill={on:false,q:0,s:0,r:0,f:false};useGray=true;ring={r:0,f:false};tone="white";sel=0;keyHue=0;rho=0;HIDDEN=new Set();
+    ok(decodeState("#"+enc)&&snap()===want2,"a share link restores the arrangement exactly: both cards of a hue, the gray center's turn, and the marks taken off the disc");
+    decodeState("#cards=XX9,R2,R3,R1,,&grill=1,99,0,0,0&ring=9,7");ok(board.filter(Boolean).length===2&&grill.q!==99&&HIDDEN.size===0&&ring.r===3&&!ring.f,"a damaged share link is read safely");
+    ring={r:0,f:false};
     applyArrangement({board:[{hue:"R",perm:2},null,null,null,null,null],grill:{on:true,q:0,s:0,r:0,f:false},rho:0,keyHue:0,useGrey:false,tone:"grey"});
     ok(!useGray&&tone==="gray","a scheme kept before the spelling changed still opens the same");
     drawWheel();
@@ -1338,8 +1652,8 @@ async function selfTest(){
   }catch(e){ok(false,"the self-test stopped: "+e.message);}
   ok(ERRORS.length===0,"no script errors"+(ERRORS.length?": "+ERRORS.join(" | "):""));
   clearTimeout(say.t);$("status").textContent="";
-  HIDDEN=new Set();GB={...GB_HOME};UNDO=[];lastState=null;
-  applyArrangement(saved);drawWheel();refresh();TESTING=false;
+  HIDDEN=new Set();GB={...GB_HOME};UNDO=[];lastState=null;tour=0;TESTING=true;
+  applyArrangement(saved);drawWheel();refresh();drawTour();TESTING=false;
   const el=$("selftest");el.style.display="block";
   el.textContent=(fails?fails+" FAILED":"ALL PASSED")+" · "+out.length+" checks · "+navigator.userAgent+"\n"+out.join("\n");
   document.title=(fails?"FAIL ":"PASS ")+document.title;
