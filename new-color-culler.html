@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>New Color Culler · Edith Jeanblanc Miller's colour-harmony kit</title>
-<meta name="description" content="Try Edith Jeanblanc Miller's New Color Culler (1960) in your browser: turn her eleven-hue wheel, lay colour cards on the board and slide the grill to pick out colour schemes.">
+<title>New Color Culler · Edith Jeanblanc Miller's color-harmony kit</title>
+<meta name="description" content="Try Edith Jeanblanc Miller's New Color Culler (1960) in your browser: turn her eleven-hue wheel, lay color cards on the board and slide the grill to pick out color schemes.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="New Color Culler">
-<meta property="og:description" content="Edith Jeanblanc Miller's 1960 colour-harmony kit, rebuilt to use in your browser.">
+<meta property="og:description" content="Edith Jeanblanc Miller's 1960 color-harmony kit, rebuilt to use in your browser.">
 <meta property="og:url" content="https://joranomark.github.io/ShowerThoughts/new-color-culler.html">
 <meta property="og:image" content="https://joranomark.github.io/ShowerThoughts/new-color-culler.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The New Color Culler: an eleven-hue wheel and a board of colour cards under a grill with windows">
+<meta property="og:image:alt" content="The New Color Culler: an eleven-hue wheel and a board of color cards under a grill with windows">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cg stroke='%23fff' stroke-width='.7' stroke-linejoin='round'%3E%3Cpath d='M0 0L0-9.4L8.1-4.7Z' fill='%23ed0e6a'/%3E%3Cpath d='M0 0L8.1-4.7L8.1 4.7Z' fill='%23faa61a'/%3E%3Cpath d='M0 0L8.1 4.7L0 9.4Z' fill='%23fff200'/%3E%3Cpath d='M0 0L0 9.4L-8.1 4.7Z' fill='%2300b26b'/%3E%3Cpath d='M0 0L-8.1 4.7L-8.1-4.7Z' fill='%2300aec5'/%3E%3Cpath d='M0 0L-8.1-4.7L0-9.4Z' fill='%23522e91'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -62,9 +62,16 @@ button:disabled{opacity:.45;cursor:default}
 #wheel text{font-family:var(--head)}
 #wheel:focus-visible,#board:focus-visible{outline:2px solid var(--sel);outline-offset:3px;border-radius:6px}
 #wheel:focus:not(:focus-visible),#board:focus:not(:focus-visible){outline:none}
-.legend{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:4px}
-.legend button{justify-content:flex-start;text-align:left;padding:5px 8px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;margin-top:4px}
+.fam{display:flex;align-items:center;gap:5px;min-width:0}
+.fam input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--dark);cursor:pointer}
+.fam button{flex:1;min-width:0;justify-content:flex-start;text-align:left;padding:5px 7px}
+.fam.off button{opacity:.55}
 .legend svg{width:18px;height:18px;flex:none}
+.marks{margin:8px 0 0;font-size:13px;color:var(--muted)}
+button.text{display:inline;min-height:0;padding:0 1px;border:0;border-radius:2px;background:none;color:var(--link);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+button.text:hover{background:none;color:var(--ink)}
+button.text:disabled{color:var(--muted);text-decoration:none;opacity:1}
 #readout{margin-top:8px;min-height:64px}
 .res{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--rule)}
 .res b{font-weight:600}
@@ -81,9 +88,10 @@ button:disabled{opacity:.45;cursor:default}
 #board{max-width:600px;margin:0 auto;touch-action:none}
 #board .slot{fill:#e0ded7;stroke:#c2bfb6;stroke-width:.8}
 #board .slot.drop{fill:#eef1e8;stroke:var(--sel);stroke-width:1.8;stroke-dasharray:6 4}
-#board .card{cursor:grab}
-#board .card.lifting{opacity:.22}
+#board .card,#board .neutral{cursor:grab}
+#board .card.lifting,#board .neutral.lifting{opacity:.22}
 #grill{cursor:grab}
+#grill.leaving{opacity:.38}
 #board.dragging,#board.dragging *{cursor:grabbing}
 #board .handle{color:#4a4a48;cursor:pointer}
 #board .handle.turn{cursor:grab}
@@ -92,16 +100,28 @@ button:disabled{opacity:.45;cursor:default}
 #board .handle .fl{fill:currentColor;stroke:none}
 #board .handle .dash{stroke-width:1;stroke-dasharray:2 1.6}
 #board .handle:hover{color:var(--sel)}
+#board .handle:focus-visible{outline:none}
+/* the grill's own two buttons look printed on it: a flat disc in its ink, with no ring */
+#board .handle.on-grill{color:var(--hc)}
+#board .handle.on-grill circle{fill:var(--hf);stroke:none}
+#board .handle.on-grill:hover circle{stroke:currentColor;stroke-width:1.4}
+#board .handle.on-grill.pressed{color:var(--hp)}
+#board .handle.on-grill.pressed circle{fill:var(--hc)}
+#board .handle:focus-visible circle{stroke:var(--sel);stroke-width:2.6}
 #board .stem{stroke:#9a978f;stroke-width:1.2}
 #board .tab.sel .stem{stroke:var(--sel)}
 #board .tab.sel .handle{color:var(--sel)}
 #board .flip{transform-box:fill-box;transform-origin:center}
-.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 3px;margin:8px 0 0}
-.mini{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;width:46px;padding:3px 0 2px;border-radius:3px;font:500 12.5px/1.1 var(--head);color:var(--ink);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
-.mini svg{width:46px;height:40px;pointer-events:none}
+.tray{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:4px 10px;margin:8px 0 0}
+.tray>div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 2px}
+.tray .pieces{flex-wrap:nowrap;padding-right:9px;border-right:1px solid var(--rule)}
+.mini{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;width:43px;padding:3px 0 2px;border-radius:3px;font:500 12.5px/1.1 var(--head);color:var(--ink);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.mini svg{width:43px;height:37px;pointer-events:none}
+.mini.piece{width:50px}
 .mini:hover{background:rgba(255,255,255,.5)}
 .mini:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
 .mini.on{opacity:.42}
+.mini.drop{opacity:1;background:#eef1e8;box-shadow:inset 0 0 0 1.5px var(--sel)}
 .ghost{position:fixed;left:0;top:0;width:86px;pointer-events:none;z-index:40;filter:drop-shadow(0 7px 9px rgba(0,0,0,.32));transition:opacity .12s}
 .ghost svg{width:86px;height:75px}
 .ghost.away{opacity:.4}
@@ -152,6 +172,7 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
   .toolbar{gap:4px}
   button{min-height:34px}
   .mini{width:44px}.mini svg{width:44px;height:38px}
+  .tray .pieces{padding-right:0;border-right:0;flex-basis:100%}
 }
 @media (prefers-reduced-motion:reduce){.ghost{transition:none}}
 </style>
@@ -160,7 +181,7 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
 <div class="hue-rule" id="hueRule" aria-hidden="true"></div>
 <header class="mast">
   <h1>New Color Culler</h1>
-  <p>Edith Jeanblanc Miller's eleven-hue harmony wheel, colour cards and grill, rebuilt to use in your browser</p>
+  <p>Edith Jeanblanc Miller's eleven-hue harmony wheel, color cards and grill, rebuilt to use in your browser</p>
 </header>
 <pre id="selftest" aria-live="polite"></pre>
 <div class="layout">
@@ -168,14 +189,14 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
   <article class="note" id="about" aria-labelledby="h-about">
     <h2 id="h-about">Who was Edith Jeanblanc Miller?</h2>
     <p>Edith Jeanblanc Miller (1902–1972) was an etcher, designer and art teacher from Illinois. She studied art at Columbia and Northwestern, worked as a designer in Chicago and taught art at Northwestern University's Chicago campus until 1961.</p>
-    <p>In 1951 the Desarco Corporation of Chicago published her <cite>Color Culler</cite>, a “selector of over two million color schemes”. The revised <cite>New Color Culler</cite> followed in 1960. Her two patents describe how it works.</p>
+    <p>In 1951 the Desarco Corporation of Chicago published her <cite>Color Culler</cite>, a “selector of over two million color schemes.” The revised <cite>New Color Culler</cite> followed in 1960. Her two patents describe how it works.</p>
   </article>
   <article class="note" id="how" aria-labelledby="h-how">
     <h2 id="h-how">How it works</h2>
     <ol class="steps">
       <li><b>Turn the wheel.</b> Pick a key hue, then turn the disc until one of Miller's marks lines up with it. The marks point to hues that go together.</li>
       <li><b>Put the cards on the board.</b> Drag those hues' cards from the tray onto the board, or press <i>Put on board</i>.</li>
-      <li><b>Lay the grill and slide it.</b> Its 14 windows pick out a scheme of tints and shades. Turn or mirror it for another.</li>
+      <li><b>Lay the grill and slide it.</b> Its 14 windows pick out a scheme of tints and shades. Turn it or turn it over for another.</li>
     </ol>
     <div class="try"><span>Try it: red has two near complements.</span>
       <button data-partner="BG"><span class="pair" aria-hidden="true"><i></i><i></i></span>Red + blue-green</button>
@@ -183,7 +204,7 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
   </article>
   <article class="note" id="original" aria-labelledby="h-original">
     <h2 id="h-original">Have you seen an original?</h2>
-    <p>No original kit has been found yet, so these colours are Peter T. Donahue's reconstruction from Ostwald's colour system. If you own a Color Culler or New Color Culler, or know where one is, please tell us: one scanned card would settle the colours.</p>
+    <p>No original kit has been found yet, so these colors are Peter T. Donahue's reconstruction from Ostwald's color system. If you own a Color Culler or New Color Culler, or know where one is, please tell us: one scanned card would settle the colors.</p>
     <a class="cta" href="https://github.com/JoranOmark/ShowerThoughts/issues/new?title=Color%20Culler%3A%20" target="_blank" rel="noopener">Tell us on GitHub →</a>
   </article>
   </div>
@@ -193,28 +214,25 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
     <svg id="wheel" viewBox="-224 -224 448 448" tabindex="0" role="group" aria-label="Eleven-hue wheel. Drag the disc or use the Turn buttons. Left and right arrow keys turn the disc; up and down change the key hue."></svg>
     <div class="row"><button id="turnL" aria-label="Turn the disc to the previous mark">◀ Turn</button><button id="turnR" aria-label="Turn the disc to the next mark">Turn ▶</button><span class="hint">or drag the disc</span></div>
     <div class="legend" id="legend"></div>
+    <p class="marks">Untick a box to take that mark off the disc. Show <button class="text" id="marksAll">all</button> · <button class="text" id="marksNone">none</button></p>
     <div id="readout" aria-live="polite"></div>
   </section>
 
   <section class="workpanel" id="boardPanel" aria-labelledby="h-board">
     <h2 id="h-board">Board &amp; grill</h2>
     <div class="toolbar" role="toolbar" aria-label="Grill and board">
-      <button id="gToggle">Lift grill</button>
-      <button id="gRotL" aria-label="Turn the grill left" title="Turn the grill left (Shift+R)">↺</button>
-      <button id="gRotR" aria-label="Turn the grill right" title="Turn the grill right (R)">↻</button>
-      <button id="gFlip" aria-pressed="false" title="Turn the grill over (F)">⇋ Mirror</button>
-      <button id="gCentre" title="Put the grill back in the middle">Centre</button>
+      <button id="gCenter" title="Put the grill back in the middle, right side up">Center</button>
       <span class="sep" aria-hidden="true"></span>
-      <span class="tone" role="group" aria-label="Grill colour"><span>Grill</span><button data-tone="white" aria-label="White grill" title="White grill"><i style="background:#fbfbf9"></i></button><button data-tone="grey" aria-label="Grey grill" title="Grey grill (our addition)"><i style="background:#777776"></i></button><button data-tone="black" aria-label="Black grill" title="Black grill (our addition)"><i style="background:#232323"></i></button></span>
+      <span class="tone" role="group" aria-label="Grill color"><span>Grill</span><button data-tone="white" aria-label="White grill" title="White grill, as in the kit"><i style="background:#fbfbf9"></i></button><button data-tone="gray" aria-label="Gray grill" title="Gray grill (our addition)"><i style="background:#777776"></i></button><button data-tone="black" aria-label="Black grill" title="Black grill (our addition)"><i style="background:#232323"></i></button></span>
       <span class="sep" aria-hidden="true"></span>
-      <button id="useGrey" aria-pressed="true" title="Donahue's directions make the grey centre optional">Grey centre</button>
-      <button id="cClear">Clear board</button>
+      <button id="undo" title="Take back the last change (Ctrl+Z)">Undo</button>
+      <button id="cClear" title="Take every card off the board">Clear board</button>
     </div>
-    <svg id="board" viewBox="-206 -206 412 412" tabindex="0" role="group" aria-describedby="boardHint" aria-label="Board with six card slots around a grey hexagon, under a grill with fourteen windows. Arrow keys and Q, E, Z, C slide the grill; R turns it; F turns it over; G lifts or lays it. Keys 1 to 6 pick a card slot; T turns that card; M turns it over; Delete removes it."></svg>
+    <svg id="board" viewBox="-206 -206 412 412" tabindex="0" role="group" aria-describedby="boardHint" aria-label="Board with six card slots around a gray hexagon, under a grill with fourteen windows. Arrow keys and Q, E, Z, C slide the grill; R turns it; F turns it over; G lifts or lays it. Keys 1 to 6 pick a card slot; T turns that card; M turns it over; Delete removes it. N takes out or puts back the gray center."></svg>
     <div class="strip ministrip" id="miniStrip" aria-hidden="true"></div>
-    <div class="tray" id="tray" role="group" aria-label="Colour cards: drag one onto the board, or press it to put it in the picked slot"></div>
-    <p class="hint" id="boardHint">Drag a card onto the board, or off it to take it away. Turn and mirror a card with the buttons beyond the board's edge. Drag the grill: the scheme follows, and the grill settles when you let go.</p>
-    <details class="keys"><summary>Keyboard</summary><p>On the board: arrow keys and Q, E, Z, C slide the grill; R and Shift+R turn it; F turns it over; G lifts or lays it. Keys 1–6 pick a card slot; T and Shift+T turn that card; M turns it over; Delete takes it away. In the tray, Enter puts a card in the picked slot.</p></details>
+    <div class="tray" id="tray" role="group" aria-label="The pieces: the grill, the gray center and the eleven color cards. Drag one onto the board, or press it."></div>
+    <p class="hint" id="boardHint">Drag a piece onto the board, and off it to put it back. Each card has a turn button and a mirror button beyond the board's edge; the grill has its own two on its corners. Lift the grill off to move the cards underneath.</p>
+    <details class="keys"><summary>Keyboard</summary><p>On the board: arrow keys and Q, E, Z, C slide the grill; R and Shift+R turn it; F turns it over; G lifts or lays it; N takes out or puts back the gray center. Keys 1–6 pick a card slot; T and Shift+T turn that card; M turns it over; Delete takes it away. Ctrl+Z takes back the last change. In the tray, Enter puts a card in the picked slot, and lifts or lays the grill and the gray center.</p></details>
   </section>
 
   <section class="sheet" id="schemePanel" aria-labelledby="h-scheme">
@@ -227,7 +245,7 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
       <button id="copy">Copy codes</button>
       <button id="share">Share link</button>
       <button id="savePng">Save picture</button>
-      <a id="tineye" target="_blank" rel="noopener" title="Search Flickr photos in these colours with TinEye's Multicolr lab (up to five colours)">Find photos ↗</a>
+      <a id="tineye" target="_blank" rel="noopener" title="Search Flickr photos in these colors with TinEye's Multicolr lab (up to five colors)">Find photos ↗</a>
     </div>
     <p id="status" aria-live="polite"></p>
     <h3>Kept schemes</h3>
@@ -236,20 +254,26 @@ footer .credit{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:12p
 </div>
 <footer id="notes">
   <section>
-    <h2>About the colours</h2>
-    <p>No original Color Culler has turned up so far, so nobody knows Miller's exact inks. The colours here are Peter T. Donahue's reconstruction (2026): his best guesses at her hues and steps, worked out from Wilhelm Ostwald's colour system and reduced to colours that print well. Swatch names follow his letters; R · ea, for example, is red's full colour. If an original is found, this page will be rebuilt from it.</p>
-    <p>The grey and black grills are our addition. Miller's patent says the grill is also for studying “the relativity of color”, and a darker surround shows that well.</p>
+    <h2>About the colors</h2>
+    <p>No original Color Culler has turned up so far, so nobody knows Miller's exact inks. The colors here are Peter T. Donahue's reconstruction (2026): his best guesses at her hues and steps, worked out from Wilhelm Ostwald's color system and reduced to colors that print well. Swatch names follow his letters; R · ea, for example, is red's full color. If an original is found, this page will be rebuilt from it.</p>
+    <p>Donahue offers his paper kit to print and cut out, free or for what you choose to pay: <a href="https://pdonz.gumroad.com/l/colorculler">The New Color Culler (1954)</a>.</p>
+  </section>
+  <section>
+    <h2>Miller's, and ours</h2>
+    <p>The wheel and its marks, the cards, the gray center and the grill with its 14 windows follow Miller's two patents and Donahue's reconstruction.</p>
+    <p>Turning a card over swaps its tints and its shades: every window over it then shows the dark partner of the light color it showed before, and the full color stays put. Miller's 1951 patent sets cards out as mirror images in just this way, and Donahue prints each hue facing both ways.</p>
+    <p>The gray and black grills are our addition. Miller's patent says the grill is also for studying “the relativity of color,” and a darker surround shows that well. The tray, the buttons, the links and the picture are this page's conveniences.</p>
   </section>
   <section>
     <h2>Sources</h2>
     <ul>
       <li>Miller's patents: <a href="https://patents.google.com/patent/US2665503A/en">US 2,665,503</a> (1954) and <a href="https://patents.google.com/patent/US2938281A/en">US 2,938,281</a> (1960).</li>
-      <li>Peter T. Donahue, <cite>The New Color Culler – EJB Miller – Reconstructed</cite> (2026), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: card colours, card layout and grill.</li>
-      <li>G. Thomas Tanselle, “A System of Color Identification for Bibliographical Description”, <cite>Studies in Bibliography</cite> 20 (1967), which counts its “eleven Ostwald triangles”.</li>
-      <li>US Copyright Office records, 1950–1963, for the Desarco titles and dates. Biography from records on the Internet Archive, including Northwestern's 1941 commencement programme and her obituary in the <cite>Dixon Evening Telegraph</cite> (24 April 1972).</li>
+      <li>Peter T. Donahue, <cite><a href="https://pdonz.gumroad.com/l/colorculler">The New Color Culler (1954): A Printable Reconstruction of Edith Jeanblanc Miller's Color Harmony Device</a></cite> (2026), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: card colors, card layout and grill. His video tells Miller's story: <a href="https://youtu.be/g5ZqWKZqNtI">The Forgotten 1950s Color Harmony System</a>.</li>
+      <li>G. Thomas Tanselle, “A System of Color Identification for Bibliographical Description,” <cite>Studies in Bibliography</cite> 20 (1967), which counts its “eleven Ostwald triangles.”</li>
+      <li>US Copyright Office records, 1950–1963, for the Desarco titles and dates. Biography from records on the Internet Archive, including Northwestern's 1941 commencement program and her obituary in the <cite>Dixon Evening Telegraph</cite> (April 24, 1972).</li>
     </ul>
   </section>
-  <p class="credit">Digital version by Jöran Omark, made with AI help (Claude and GPT). Adapted from Peter T. Donahue's reconstruction under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">Creative Commons Attribution–NonCommercial–ShareAlike 4.0 licence</a>; this page carries the same licence. Typeface: Jost, © The Jost Project Authors, SIL Open Font License 1.1.</p>
+  <p class="credit">Digital version by Jöran Omark, made with AI help (Claude and GPT). Adapted from <a href="https://pdonz.gumroad.com/l/colorculler">Peter T. Donahue's reconstruction</a> under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">Creative Commons Attribution–NonCommercial–ShareAlike 4.0 license</a>; this page carries the same license. Typeface: Jost, © The Jost Project Authors, SIL Open Font License 1.1.</p>
 </footer>
 <div class="ghost" id="ghost" hidden></div>
 <script>
@@ -258,15 +282,15 @@ const ERRORS=[];window.addEventListener("error",e=>ERRORS.push(String(e.message)
 const $=id=>document.getElementById(id);
 // ---------- palette: Peter T. Donahue's reconstruction (2026), fills taken from his PDF, CC BY-NC-SA 4.0 ----------
 const PRINT={"R":{"10":"#f9bec6","20":"#f4899e","21":"#b47e86","30":"#f0587f","31":"#b04d64","32":"#7d4954","40":"#ed0e6a","41":"#b1044d","42":"#7c0035","43":"#4b071e"},"RO":{"10":"#fbc9be","20":"#f79b85","21":"#b7877e","30":"#f48056","31":"#b4664e","32":"#80534a","40":"#f36f21","41":"#b6511d","42":"#7f3511","43":"#4f2110"},"YO":{"10":"#fdd8bb","20":"#fcbe84","21":"#b9987e","30":"#faad54","31":"#b9834f","32":"#836249","40":"#faa61a","41":"#b97b15","42":"#82540c","43":"#52330c"},"Y":{"10":"#fffabe","20":"#fff685","21":"#beb77e","30":"#fff349","31":"#bfb446","32":"#86814b","40":"#fff200","41":"#c1b400","42":"#867e01","43":"#565210"},"YG":{"10":"#c3e2c3","20":"#99d092","21":"#88a083","30":"#81c568","31":"#659459","32":"#546c50","40":"#72bf44","41":"#528d31","42":"#376220","43":"#213c18"},"G":{"10":"#b8dfca","20":"#7ec9a1","21":"#7a9c8a","30":"#47ba83","31":"#448b68","32":"#456957","40":"#00b26b","41":"#00834e","42":"#005c36","43":"#0c3823"},"BG":{"10":"#b1ded6","20":"#6ec8ba","21":"#769b96","30":"#27baa7","31":"#378b7f","32":"#3f6964","40":"#00b19d","41":"#008274","42":"#005c52","43":"#003933"},"T":{"10":"#a6dde4","20":"#58c6d3","21":"#6c99a3","30":"#00b7ca","31":"#0d8897","32":"#396771","40":"#00aec5","41":"#008093","42":"#005b68","43":"#00373f"},"B":{"10":"#c7c8e4","20":"#8f94c9","21":"#7f8093","30":"#576cb3","31":"#4b5279","32":"#4e4f63","40":"#17479e","41":"#162f72","42":"#0c2051","43":"#121531"},"P":{"10":"#ccc7e4","20":"#9991c6","21":"#837d8f","30":"#7464ac","31":"#584e74","32":"#534c60","40":"#522e91","41":"#3b1e6c","42":"#26154b","43":"#1d102c"},"RP":{"10":"#d8c2de","20":"#bc90c1","21":"#937d8f","30":"#9d5da5","31":"#784d75","32":"#634b5f","40":"#92278f","41":"#6c1468","42":"#4a0b48","43":"#2d0d2d"}};
-const PRINT_GREY=["#eeeeee","#c1c1c1","#959595","#6c6c6c","#454545","#222222"];
+const PRINT_GRAY=["#eeeeee","#c1c1c1","#959595","#6c6c6c","#454545","#222222"];
 const HUES=["R","RO","YO","Y","YG","G","BG","T","B","P","RP"];
 const NAMES={R:"red",RO:"red-orange",YO:"yellow-orange",Y:"yellow",YG:"yellow-green",G:"green",BG:"blue-green",T:"turquoise",B:"blue",P:"purple",RP:"red-purple"};
 const CELLS=[];for(let x=1;x<=4;x++)for(let y=0;y<x;y++)CELLS.push([x,y]);
 const PAPER="#fbfaf6", SEL="#b3361e";
-// The grey and black grills are our addition, for Miller's "relativity of color".
-const TONES={white:{fill:"#fbfbf9",edge:"#b9b6ae",win:"#a4a199",thick:"#d6d3cb",ink:"#5a5a57"},
-  grey:{fill:"#777776",edge:"#5d5d5b",win:"#4f4f4d",thick:"#4a4a48",ink:"#efefec"},
-  black:{fill:"#232323",edge:"#000000",win:"#000000",thick:"#0b0b0b",ink:"#d9d9d6"}};
+// The gray and black grills are our addition, for Miller's "relativity of color".
+const TONES={white:{fill:"#fbfbf9",edge:"#b9b6ae",win:"#a4a199",thick:"#d6d3cb",ink:"#4f4f4c",disc:"#e3e1d9"},
+  gray:{fill:"#777776",edge:"#5d5d5b",win:"#4f4f4d",thick:"#4a4a48",ink:"#f3f3f0",disc:"#8f8f8d"},
+  black:{fill:"#232323",edge:"#000000",win:"#000000",thick:"#0b0b0b",ink:"#dededb",disc:"#404040"}};
 let TESTING=false;
 const reduceMotion=()=>TESTING||matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mod=(a,n)=>((a%n)+n)%n;
@@ -313,24 +337,24 @@ const SLOTS=[0,1,2,3,4,5].map(k=>{
 // roles: [pure, tint, shade] -> corner index. First three keep the printed side up; last three are turned over.
 const PERMS=[[0,1,2],[1,2,0],[2,0,1],[0,2,1],[2,1,0],[1,0,2]];
 const permIndex=P=>PERMS.findIndex(q=>q[0]===P[0]&&q[1]===P[1]&&q[2]===P[2]);
-const RING=[[0,-1],[1,-1],[1,0],[0,1],[-1,1],[-1,0]];   // grey hexagon, light (top) clockwise to black
+const RING=[[0,-1],[1,-1],[1,0],[0,1],[-1,1],[-1,0]];   // gray hexagon, light (top) clockwise to black
 const WIN=[[0,-4],[-2,-2],[1,-2],[3,-3],[-2,0],[0,0],[-3,2],[3,-1],[-1,2],[-3,4],[1,2],[3,1],[-1,5],[0,4]]; // last two = the double window
 
 // ---------- state ----------
 let board=[{hue:"R",perm:2},null,null,{hue:"BG",perm:2},null,null];
 let grill={on:true,q:0,s:1,r:0,f:false};
-let sel=0, useGrey=true, tone="white";
-const colourAt=e=>e.kind==="grey"?PRINT_GREY[e.i]:(PRINT[e.hue]?.[String(e.x)+e.y]||null);
+let sel=0, useGray=true, tone="white";
+const colorAt=e=>e.kind==="gray"?PRINT_GRAY[e.i]:(PRINT[e.hue]?.[String(e.x)+e.y]||null);
 function cardCellsFor(k,c){
   const P=PERMS[c.perm], C=SLOTS[k].cor;
   return CELLS.map(([x,y])=>{const t=4-x,p=x-1-y,s=y;
     const q=(p*C[P[0]][0]+t*C[P[1]][0]+s*C[P[2]][0])/3, r=(p*C[P[0]][1]+t*C[P[1]][1]+s*C[P[2]][1])/3;
-    return {kind:"card",q:Math.round(q),s:Math.round(r),x,y,hue:c.hue,hex:colourAt({hue:c.hue,x,y}),slot:k};});
+    return {kind:"card",q:Math.round(q),s:Math.round(r),x,y,hue:c.hue,hex:colorAt({hue:c.hue,x,y}),slot:k};});
 }
 const cardCells=(k,b=board)=>b[k]?cardCellsFor(k,b[k]):[];
-function buildWorld(b=board,grey=useGrey){
+function buildWorld(b=board,gray=useGray){
   const W=new Map();
-  if(grey) RING.forEach((p,i)=>W.set(key(p[0],p[1]),{kind:"grey",q:p[0],s:p[1],i,hex:PRINT_GREY[i]}));
+  if(gray) RING.forEach((p,i)=>W.set(key(p[0],p[1]),{kind:"gray",q:p[0],s:p[1],i,hex:PRINT_GRAY[i]}));
   for(let k=0;k<6;k++) for(const c of cardCells(k,b)) W.set(key(c.q,c.s),c);
   return W;
 }
@@ -343,15 +367,18 @@ function visibleIn(W,g){
   return out;
 }
 const visible=()=>visibleIn(WORLD,grill);
-function sortScheme(v){const r=e=>[e.kind==="grey"?99:HUES.indexOf(e.hue),-oklab(e.hex)[0]];return v.sort((a,b)=>{const x=r(a),y=r(b);return x[0]-y[0]||x[1]-y[1];});}
+function sortScheme(v){const r=e=>[e.kind==="gray"?99:HUES.indexOf(e.hue),-oklab(e.hex)[0]];return v.sort((a,b)=>{const x=r(a),y=r(b);return x[0]-y[0]||x[1]-y[1];});}
 const sortedVisible=()=>sortScheme(visible());
-const schemeOf=a=>sortScheme(visibleIn(buildWorld(a.board,a.useGrey!==false),a.grill));
+// Arrangements kept before this page spelled "gray" the American way still open.
+const grayOf=a=>(a.useGray??a.useGrey)!==false;
+const toneOf=t=>t==="grey"?"gray":TONES[t]?t:"white";
+const schemeOf=a=>sortScheme(visibleIn(buildWorld(a.board,grayOf(a)),a.grill));
 function describe(e){
-  if(e.kind==="grey") return {name:"Grey "+(e.i+1),detail:"grey centre"+(e.i===0?" · lightest":e.i===5?" · darkest":"")};
-  const corner=e.x===1?"light tint":e.y===3?"dark shade":e.x===4&&e.y===0?"full colour":"";
+  if(e.kind==="gray") return {name:"Gray "+(e.i+1),detail:"gray center"+(e.i===0?" · lightest":e.i===5?" · darkest":"")};
+  const corner=e.x===1?"light tint":e.y===3?"dark shade":e.x===4&&e.y===0?"full color":"";
   return {name:e.hue+" · "+"abcde"[e.x]+"abcde"[e.y],detail:NAMES[e.hue]+(corner?" · "+corner:"")};
 }
-// The card orientation whose pure corner lands closest to where turning it `deg` degrees about its centre puts it.
+// The card orientation whose pure corner lands closest to where turning it `deg` degrees about its center puts it.
 function pureAt(k,perm){const e=cardCellsFor(k,{hue:"R",perm}).find(e=>e.x===4&&e.y===0);return xy(e.q,e.s);}
 function snapPerm(k,perm,deg){
   const g=SLOTS[k].g,t=deg*Math.PI/180,p0=pureAt(k,perm),dx=p0[0]-g[0],dy=p0[1]-g[1];
@@ -381,37 +408,67 @@ function cardSvg(k){
 let HS=1;
 const handleScale=()=>boardSvg.getBoundingClientRect().width<480?1.4:1;
 const scaled=()=>HS===1?"":" scale("+HS+")";
-function tabSvg(k){
-  const sl=SLOTS[k],hue=board[k].hue,off=34+(HS-1)*12,side=27+(HS-1)*15,perp=[-sl.u[1],sl.u[0]];
-  const T=[sl.m[0]+sl.u[0]*off,sl.m[1]+sl.u[1]*off],M=[T[0]+perp[0]*side,T[1]+perp[1]*side];
-  return '<g class="tab'+(k===sel?" sel":"")+'"><line class="stem" x1="'+f2(sl.m[0]+sl.u[0]*4)+'" y1="'+f2(sl.m[1]+sl.u[1]*4)+'" x2="'+f2(T[0]-sl.u[0]*10.5*HS)+'" y2="'+f2(T[1]-sl.u[1]*10.5*HS)+'"/>'+
-    '<g class="handle turn" data-turn="'+k+'" transform="translate('+f2(T[0])+','+f2(T[1])+')'+scaled()+'"><title>Turn the '+NAMES[hue]+' card: drag it round, or click</title><circle r="10.5"/>'+TURN_ICON+'</g>'+
-    '<g class="handle mirror" data-mirror="'+k+'" transform="translate('+f2(M[0])+','+f2(M[1])+')'+scaled()+'"><title>Turn the '+NAMES[hue]+' card over</title><circle r="10"/>'+MIRROR_ICON+'</g></g>';
+// A card's two buttons sit beyond the board's edge: turn (T) opposite the middle of its outer side, mirror (M) beside it.
+function tabAt(k){
+  const sl=SLOTS[k],off=34+(HS-1)*12,side=27+(HS-1)*15,perp=[-sl.u[1],sl.u[0]];
+  const T=[sl.m[0]+sl.u[0]*off,sl.m[1]+sl.u[1]*off];
+  return {T,M:[T[0]+perp[0]*side,T[1]+perp[1]*side]};
 }
-// The grill's turn handle sits beyond one of its corners: the upper right, or the first corner that keeps it on the board.
-const handleLimit=()=>206-16*HS;
-function grillHandleAt(){
-  const [X,Y]=xy(grill.q,grill.s),R=RG+22*HS;let best=null,bo=Infinity;
-  for(const a of [-30,-90,30,-150,90,150]){const t=a*Math.PI/180,p=[R*Math.cos(t),R*Math.sin(t)],over=Math.max(Math.abs(X+p[0]),Math.abs(Y+p[1]))-handleLimit();if(over<=0)return p;if(over<bo){bo=over;best=p;}}
-  return best;
+const BTN=' role="button" tabindex="0"';
+function tabSvg(k){
+  const sl=SLOTS[k],name=NAMES[board[k].hue],{T,M}=tabAt(k);
+  return '<g class="tab'+(k===sel?" sel":"")+'"><line class="stem" x1="'+f2(sl.m[0]+sl.u[0]*4)+'" y1="'+f2(sl.m[1]+sl.u[1]*4)+'" x2="'+f2(T[0]-sl.u[0]*10.5*HS)+'" y2="'+f2(T[1]-sl.u[1]*10.5*HS)+'"/>'+
+    '<g class="handle turn" data-turn="'+k+'"'+BTN+' aria-label="Turn the '+name+' card" transform="translate('+f2(T[0])+','+f2(T[1])+')'+scaled()+'"><title>Turn the '+name+' card: drag it round, or click (T when it is picked)</title><circle r="10.5"/>'+TURN_ICON+'</g>'+
+    '<g class="handle mirror" data-mirror="'+k+'"'+BTN+' aria-label="Turn the '+name+' card over" transform="translate('+f2(M[0])+','+f2(M[1])+')'+scaled()+'"><title>Turn the '+name+' card over (M when it is picked)</title><circle r="10"/>'+MIRROR_ICON+'</g></g>';
+}
+// The grill's own two buttons sit on two of its six corners. No window comes near a corner however the grill is
+// turned, so a button stays put while the grill turns under it. A button moves to another corner only when its
+// own corner is out of the picture or under a card's button.
+const CORNER_R=5.12*D, GB_R=11, GB_HOME={turn:1,mirror:2};
+const cornerAt=i=>{const t=(-90+60*i)*Math.PI/180;return [CORNER_R*Math.cos(t),CORNER_R*Math.sin(t)];};
+const buttonLimit=()=>206-GB_R*HS-3;
+let GB={...GB_HOME};
+function cornerCost(i){
+  const [X,Y]=xy(grill.q,grill.s),p=cornerAt(i),x=X+p[0],y=Y+p[1];
+  const over=Math.max(Math.abs(x),Math.abs(y))-buttonLimit();
+  if(over>0)return 100+over;
+  let cost=0;
+  board.forEach((card,k)=>{if(!card)return;const t=tabAt(k);for(const q of [t.T,t.M])if(Math.hypot(x-q[0],y-q[1])<(GB_R+10.5)*HS+3)cost=10;});
+  return cost;
+}
+function placeGrillButtons(){
+  const pick=(cur,order,taken)=>{
+    if(cur!==taken&&cornerCost(cur)===0)return cur;
+    let best=cur,bc=Infinity;
+    for(const i of order){if(i===taken)continue;const c=cornerCost(i);if(c<bc){bc=c;best=i;}}
+    return best;
+  };
+  GB.turn=pick(GB.turn,[1,2,5,4,0,3],-1);
+  GB.mirror=pick(GB.mirror,[1,5,2,4,3].map(d=>mod(GB.turn+d,6)),GB.turn);
+}
+function grillButtonSvg(kind){
+  const p=cornerAt(GB[kind]),at=' transform="translate('+f2(p[0])+','+f2(p[1])+')'+scaled()+'"';
+  if(kind==="turn")return '<g class="handle turn on-grill" data-gturn="1"'+BTN+' aria-label="Turn the grill one step"'+at+'><title>Turn the grill: drag it round, or click (R)</title><circle r="'+GB_R+'"/>'+TURN_ICON+'</g>';
+  return '<g class="handle mirror on-grill'+(grill.f?" pressed":"")+'" data-gmirror="1"'+BTN+' aria-pressed="'+grill.f+'" aria-label="Turn the grill over"'+at+'><title>'+(grill.f?"The grill is turned over. Turn it back (F)":"Turn the grill over (F)")+'</title><circle r="'+GB_R+'"/>'+MIRROR_ICON+'</g>';
+}
+function seatGrillButtons(node){
+  placeGrillButtons();
+  for(const kind of ["turn","mirror"]){const b=node.querySelector(kind==="turn"?"[data-gturn]":"[data-gmirror]"),p=cornerAt(GB[kind]);if(b)b.setAttribute("transform","translate("+f2(p[0])+","+f2(p[1])+")"+scaled());}
 }
 function grillSvg(){
   const T=TONES[tone],[X,Y]=xy(grill.q,grill.s),wins=WIN.map(w=>xy(...w));
-  // The double window has a narrow open neck along the line of centres.
+  // The double window has a narrow open neck along the line of centers.
   const [a,b]=wins.slice(-2),nx=-(b[1]-a[1])*.12,ny=(b[0]-a[0])*.12;
   const neck=[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]];
   const holes=wins.map(p=>'<polygon points="'+hexPts(p[0],p[1],.5*D)+'"/>').join("")+'<path class="window-neck" d="M'+neck.map(p=>p.map(f2).join(" ")).join("L")+'Z"/>';
-  const v=grillHandleAt();
-  return '<g id="grill" transform="translate('+f2(X)+' '+f2(Y)+')"><g id="grillSpin" transform="rotate('+60*grill.r+')"><g class="flip"><g transform="scale('+(grill.f?-1:1)+',1)">'+
+  placeGrillButtons();
+  return '<g id="grill" style="--hc:'+T.ink+';--hf:'+T.disc+';--hp:'+T.fill+'" transform="translate('+f2(X)+' '+f2(Y)+')"><g id="grillSpin" transform="rotate('+60*grill.r+')"><g class="flip"><g transform="scale('+(grill.f?-1:1)+',1)">'+
     '<defs><mask id="gmask" maskUnits="userSpaceOnUse" x="-260" y="-260" width="520" height="520"><rect x="-260" y="-260" width="520" height="520" fill="#fff"/><g fill="#000">'+holes+'</g></mask></defs>'+
     '<g filter="url(#gsh)"><polygon transform="translate(1.3,2.4)" points="'+hexPts(0,0,RG)+'" fill="'+T.thick+'" mask="url(#gmask)"/></g>'+
     '<polygon class="grill-face" points="'+hexPts(0,0,RG)+'" fill="'+T.fill+'" stroke="'+T.edge+'" stroke-width=".8" mask="url(#gmask)"/>'+
     '<g mask="url(#gmask)" fill="none" stroke="'+T.win+'" stroke-width="1.1">'+holes+'</g>'+
-    '<g transform="translate(-9,-156)" fill="none" stroke="'+T.ink+'" stroke-width="1.4"><path d="M-6 -6H6M0 -6V7"/><circle cx="11" cy="5" r="2.2"/></g>'+
-    '<g class="handle mirror" data-gmirror="1" transform="translate(118,0)'+scaled()+'" style="color:'+T.ink+'"><title>Turn the grill over</title><circle r="12" style="fill:'+T.fill+'"/>'+MIRROR_ICON+'</g>'+
     '<g id="windowFocus" visibility="hidden" fill="none" pointer-events="none"><circle r="19" stroke="white" stroke-width="4"/><circle r="19" stroke="#363c32" stroke-width="1.7"/></g>'+
-    '</g></g></g>'+
-    '<g class="handle turn" data-gturn="1" transform="translate('+f2(v[0])+','+f2(v[1])+')'+scaled()+'"><title>Turn the grill: drag it round, or click</title><circle r="10.5"/>'+TURN_ICON+'</g></g>';
+    '</g></g></g>'+grillButtonSvg("turn")+grillButtonSvg("mirror")+'</g>';
 }
 function drawBoard(){
   HS=handleScale();
@@ -419,8 +476,12 @@ function drawBoard(){
   h+='<g filter="url(#bsh)"><polygon points="'+hexPts(0,0,RB)+'" fill="#f6f5f0" stroke="#aaa79f" stroke-width=".9" filter="url(#grain)"/></g>';
   SLOTS.forEach((sl,k)=>{h+='<polygon class="slot'+(dropSlot===k?" drop":"")+'" data-slot="'+k+'" points="'+ptsStr(sl.hole)+'"/>';});
   board.forEach((c,k)=>{if(c) h+=cardSvg(k);});
-  h+='<polygon points="'+hexPts(0,0,1.45*D)+'" fill="'+(useGrey?PAPER:"#e0ded7")+'" stroke="'+(useGrey?"#aaa79f":"#c2bfb6")+'" stroke-width=".9"/>';
-  if(useGrey) RING.forEach((p,i)=>{const [x,y]=xy(...p);h+='<polygon points="'+hexPts(x,y,.34*D)+'" fill="'+PRINT_GREY[i]+'"'+(i===0?' stroke="#c9c9c9" stroke-width=".6"':'')+'><title>'+describe({kind:"grey",i}).name+'</title></polygon>';});
+  h+='<polygon class="slot" id="grayHome" points="'+hexPts(0,0,1.45*D)+'"/>';
+  if(useGray){
+    h+='<g class="neutral"><polygon points="'+hexPts(0,0,1.45*D)+'" fill="'+PAPER+'" stroke="#aaa79f" stroke-width=".9"/>';
+    RING.forEach((p,i)=>{const [x,y]=xy(...p);h+='<polygon points="'+hexPts(x,y,.34*D)+'" fill="'+PRINT_GRAY[i]+'"'+(i===0?' stroke="#c9c9c9" stroke-width=".6"':'')+'><title>'+describe({kind:"gray",i}).name+'</title></polygon>';});
+    h+='</g>';
+  }
   if(!grill.on) h+='<polygon points="'+ptsStr(SLOTS[sel].hole)+'" fill="none" stroke="'+SEL+'" stroke-width="2.4" stroke-dasharray="7 4" pointer-events="none"/>';
   if(grill.on) h+=grillSvg();
   board.forEach((c,k)=>{if(c) h+=tabSvg(k);}); // handles last, so the grill never covers them
@@ -439,8 +500,14 @@ const FAM=[
   {id:"tetrad",name:"Tetrad",sym:"square",marks:[1.83,3.83,6.83,9.83]},
   {id:"four",name:"Four / seven",sym:"circle",marks:[1.09,5.09]},
 ];
-const OFFS=[...new Set(FAM.map(f=>Math.round(mod(f.marks[0],1)*100)/100))];
-const SNAPS=(()=>{const a=[];for(let n=0;n<11;n++)for(const o of OFFS)a.push(mod(n-o,11));return a.sort((x,y)=>x-y);})();
+// Any family's marks can be taken off the disc; the Turn buttons then stop only where a mark that is left lines up.
+let HIDDEN=new Set();
+const shown=f=>!HIDDEN.has(f.id);
+function snaps(){
+  const offs=[...new Set(FAM.filter(shown).map(f=>Math.round(mod(f.marks[0],1)*100)/100))],a=[];
+  for(let n=0;n<11;n++)for(const o of offs)a.push(mod(n-o,11));
+  return a.sort((x,y)=>x-y);
+}
 let rho=mod(-.61,11), keyHue=0, cycle={id:"near",i:0};
 const aligned=f=>{const v=mod(f.marks[0]+rho,1);return v<.02||v>.98;};
 const famHues=f=>f.marks.map(m=>mod(Math.round(m+rho),11));
@@ -469,8 +536,8 @@ function iconSvg(sym){
   return '<svg viewBox="-11 -11 22 22" aria-hidden="true">'+g+'</svg>';
 }
 function drawWheel(){
-  const selected=FAM.find(f=>f.id===cycle.id && aligned(f));
-  const marked=f=>selected?f===selected:aligned(f);
+  const selected=FAM.find(f=>f.id===cycle.id && shown(f) && aligned(f));
+  const marked=f=>shown(f)&&(selected?f===selected:aligned(f));
   const target=new Set();FAM.forEach(f=>{if(marked(f)) famHues(f).forEach(i=>target.add(i));});
   let h='<defs><filter id="wsh" x="-6%" y="-6%" width="112%" height="114%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".2"/></filter>'+
     '<filter id="dsh" x="-8%" y="-8%" width="116%" height="118%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity=".26"/></filter></defs>'+
@@ -480,20 +547,20 @@ function drawWheel(){
     h+='<line x1="'+f2(sx*121)+'" y1="'+f2(sy*121)+'" x2="'+f2(sx*141)+'" y2="'+f2(sy*141)+'" stroke="#333" stroke-width="1.2"/>';
     h+='<g class="hue" data-hue="'+i+'" style="cursor:pointer" transform="translate('+f2(sx*163)+","+f2(sy*163)+") rotate("+f2(i*STEP)+')">'+
        (i===keyHue?'<polygon points="0,-28 19,-15 19,15 0,28 -19,15 -19,-15" fill="none" stroke="#111" stroke-width="1.3" stroke-dasharray="3 2.5"/>':"")+
-       '<polygon points="0,-21 13.5,-11 13.5,11 0,21 -13.5,11 -13.5,-11" fill="'+colourAt({hue:hu,x:4,y:0})+'" stroke="'+(on?"#111":"#fff")+'" stroke-width="'+(on?3.2:1.5)+'"><title>'+hu+" — "+NAMES[hu]+'</title></polygon></g>';
+       '<polygon points="0,-21 13.5,-11 13.5,11 0,21 -13.5,11 -13.5,-11" fill="'+colorAt({hue:hu,x:4,y:0})+'" stroke="'+(on?"#111":"#fff")+'" stroke-width="'+(on?3.2:1.5)+'"><title>'+hu+" — "+NAMES[hu]+'</title></polygon></g>';
     h+='<text x="'+f2(sx*198)+'" y="'+f2(sy*198)+'" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="'+(i===keyHue?600:500)+'" fill="#222" pointer-events="none">'+hu+'</text>';
   });
   h+='<g id="disc" transform="rotate('+f2(rho*STEP)+')" style="cursor:grab"><circle r="120" fill="#fdfcf9" stroke="#3a3a38" stroke-width="1.2" filter="url(#dsh)"/>';
-  FAM.forEach(f=>{const al=marked(f);f.marks.forEach(m=>{h+='<g transform="rotate('+f2(m*STEP)+')">'+symSvg(f.sym,al?SEL:"#151515",al)+'</g>';});});
+  FAM.filter(shown).forEach(f=>{const al=marked(f);f.marks.forEach(m=>{h+='<g class="mark" data-mark="'+f.id+'" transform="rotate('+f2(m*STEP)+')">'+symSvg(f.sym,al?SEL:"#151515",al)+'</g>';});});
   h+='<circle r="5.5" fill="#fff" stroke="#333"/><circle r="2" fill="#333"/></g>';
   wheelSvg.innerHTML=h;
-  drawReadout();syncHash();
+  syncLegend();drawReadout();syncHash();
 }
-function chips(list){return list.map(i=>'<span class="chip"><i style="background:'+colourAt({hue:HUES[i],x:4,y:0})+'"></i>'+HUES[i]+'</span>').join(" ");}
+function chips(list){return list.map(i=>'<span class="chip"><i style="background:'+colorAt({hue:HUES[i],x:4,y:0})+'"></i>'+HUES[i]+'</span>').join(" ");}
 function drawReadout(){
   drawLesson();
-  const al=FAM.filter(aligned),el=$("readout");
-  if(!al.length){el.innerHTML='<div class="hint">Turn until a mark lines up with the hues.</div>';return;}
+  const al=FAM.filter(f=>shown(f)&&aligned(f)),el=$("readout");
+  if(!al.length){el.innerHTML='<div class="hint">'+(HIDDEN.size===FAM.length?"Every mark is off the disc. Tick a box to bring one back.":"Turn until a mark lines up with the hues.")+'</div>';return;}
   el.innerHTML=al.map(f=>'<div class="res">'+iconSvg(f.sym).replace('<svg ','<svg width="18" height="18" ')+'<b>'+f.name+':</b> '+chips(famHues(f))+
     ' <button data-use="'+f.id+'">Put on board</button></div>').join("");
 }
@@ -504,30 +571,40 @@ function drawLesson(){
     const on=keyHue===0&&aligned(near)&&hues.includes(0)&&hues.includes(HUES.indexOf(partner))&&cards.length===2&&["R",partner].every(h=>cards.some(c=>c.hue===h));
     button.setAttribute("aria-pressed",String(on));
     const ch=button.querySelectorAll("i");
-    ch[0].style.background=colourAt({hue:"R",x:4,y:0});ch[1].style.background=colourAt({hue:partner,x:4,y:0});
+    ch[0].style.background=colorAt({hue:"R",x:4,y:0});ch[1].style.background=colorAt({hue:partner,x:4,y:0});
   }
 }
 function tryPartner(partner){
-  keyHue=0;
+  keyHue=0;HIDDEN.delete("near");
   const near=FAM[0],mark=partner==="BG"?0:1;
   cycle={id:"near",i:mark};rho=mod(-near.marks[mark],11);
   drawWheel();useFamily("near");
 }
-function legend(){$("legend").innerHTML=FAM.map(f=>'<button data-fam="'+f.id+'" title="Line up the '+f.name.toLowerCase()+' mark with the key hue; press again for the next one">'+iconSvg(f.sym)+'<span>'+f.name+'</span></button>').join("");}
+function legend(){$("legend").innerHTML=FAM.map(f=>{const n=f.name.toLowerCase();
+  return '<div class="fam" data-row="'+f.id+'"><input type="checkbox" data-show="'+f.id+'" checked aria-label="Show the '+n+' marks on the disc" title="Show the '+n+' marks on the disc">'+
+    '<button data-fam="'+f.id+'" title="Line up the '+n+' mark with the key hue; press again for the next one">'+iconSvg(f.sym)+'<span>'+f.name+'</span></button></div>';}).join("");}
+function syncLegend(){
+  for(const f of FAM){const row=document.querySelector('.fam[data-row="'+f.id+'"]');if(!row)return;row.classList.toggle("off",!shown(f));row.querySelector("input").checked=shown(f);}
+  $("turnL").disabled=$("turnR").disabled=HIDDEN.size===FAM.length;
+  $("marksAll").disabled=HIDDEN.size===0;$("marksNone").disabled=HIDDEN.size===FAM.length;
+}
+function showMarks(ids){HIDDEN=new Set(FAM.map(f=>f.id).filter(id=>!ids.includes(id)));drawWheel();}
 function famClick(id){
   const f=FAM.find(x=>x.id===id);
+  HIDDEN.delete(id); // lining a mark up brings it back onto the disc
   if(cycle.id===id) cycle.i++; else cycle={id,i:0};
   rho=mod(keyHue-f.marks[cycle.i%f.marks.length],11);
   drawWheel();
 }
 function turn(dir){
+  const S=snaps();if(!S.length)return;
   cycle={id:null,i:0};
   const r=Math.round(rho*1000)/1000;let next;
-  if(dir>0) next=SNAPS.find(v=>v>r+.001); else next=[...SNAPS].reverse().find(v=>v<r-.001);
-  if(next===undefined) next=dir>0?SNAPS[0]:SNAPS[SNAPS.length-1];
+  if(dir>0) next=S.find(v=>v>r+.001); else next=[...S].reverse().find(v=>v<r-.001);
+  if(next===undefined) next=dir>0?S[0]:S[S.length-1];
   rho=next;drawWheel();
 }
-function snapNearest(){let best=SNAPS[0],bd=99;for(const v of SNAPS){const d=Math.min(Math.abs(v-rho),11-Math.abs(v-rho));if(d<bd){bd=d;best=v;}}rho=best;}
+function snapNearest(){const S=snaps();if(!S.length)return;let best=S[0],bd=99;for(const v of S){const d=Math.min(Math.abs(v-rho),11-Math.abs(v-rho));if(d<bd){bd=d;best=v;}}rho=best;}
 function useFamily(id){
   const f=FAM.find(x=>x.id===id);const hs=famHues(f).map(i=>HUES[i]);
   if(id==="near"&&hs[1]===HUES[keyHue]) hs.reverse();
@@ -545,19 +622,41 @@ function miniCardSvg(h){
   for(let x=1;x<=4;x++)for(let y=0;y<x;y++){const r=x-1,cx=(y-r/2)*11,cy=-12+r*10.2;s+='<polygon points="'+hexPts(cx,cy,4.6)+'" fill="'+PRINT[h][""+x+y]+'"/>';}
   return s+'</svg>';
 }
+function miniGrillSvg(){
+  const T=TONES[tone],k=25/RG;
+  return '<svg viewBox="-30 -27 60 52" aria-hidden="true"><polygon points="'+hexPts(0,-1,25)+'" fill="'+T.fill+'" stroke="'+(tone==="white"?"#aaa79f":T.edge)+'" stroke-width="1.1" stroke-linejoin="round"/>'+
+    WIN.map(w=>{const [x,y]=xy(...w);return '<circle cx="'+f2(x*k)+'" cy="'+f2(y*k-1)+'" r="1.8" fill="'+(tone==="white"?"#8f8c84":T.win)+'"/>';}).join("")+'</svg>';
+}
+function miniGraySvg(){
+  return '<svg viewBox="-30 -27 60 52" aria-hidden="true"><polygon points="'+hexPts(0,-1,16.5)+'" fill="'+PAPER+'" stroke="#aaa79f" stroke-width="1.1" stroke-linejoin="round"/>'+
+    RING.map((p,i)=>{const [x,y]=xy(...p);return '<polygon points="'+hexPts(x*.34,y*.34-1,4.1)+'" fill="'+PRINT_GRAY[i]+'"/>';}).join("")+'</svg>';
+}
+// The tray holds every piece: the grill, the gray center and the eleven cards. A piece that is on the board is faded here.
+const trayPiece=name=>trayEl.querySelector('[data-piece="'+name+'"]');
+function buildTray(){
+  trayEl.innerHTML='<div class="pieces"><button class="mini piece" data-piece="grill"></button><button class="mini piece" data-piece="gray"></button></div>'+
+    '<div class="cards">'+HUES.map(h=>'<button class="mini" data-card="'+h+'">'+miniCardSvg(h)+h+'</button>').join("")+'</div>';
+}
 function drawTray(){
   const on=new Set(board.filter(Boolean).map(c=>c.hue));
-  trayEl.innerHTML=HUES.map(h=>'<button class="mini'+(on.has(h)?" on":"")+'" data-card="'+h+'" aria-label="'+NAMES[h]+' card'+(on.has(h)?", on the board":"")+'" title="'+NAMES[h]+(on.has(h)?" (on the board)":"")+'">'+miniCardSvg(h)+h+'</button>').join("");
+  for(const b of trayEl.querySelectorAll("[data-card]")){const h=b.dataset.card,o=on.has(h);b.classList.toggle("on",o);b.setAttribute("aria-label",NAMES[h]+" card"+(o?", on the board":""));b.title=NAMES[h]+(o?" (on the board)":"");}
+  const g=trayPiece("grill"),n=trayPiece("gray");
+  g.innerHTML=miniGrillSvg()+"Grill";g.classList.toggle("on",grill.on);
+  g.setAttribute("aria-label",grill.on?"Grill, on the board. Press to lift it off.":"Grill, off the board. Press to lay it.");
+  g.title=grill.on?"Lift the grill off (G), or drag it off the board":"Lay the grill (G), or drag it onto the board";
+  n.innerHTML=miniGraySvg()+"Gray";n.classList.toggle("on",useGray);
+  n.setAttribute("aria-label",useGray?"Gray center, on the board. Press to take it out.":"Gray center, off the board. Press to put it in.");
+  n.title=useGray?"Take the gray center out (N)":"Put the gray center in (N), or drag it onto the board";
 }
 function drawTools(){
-  $("gToggle").textContent=grill.on?"Lift grill":"Lay grill";
-  ["gRotL","gRotR","gFlip","gCentre"].forEach(id=>$(id).disabled=!grill.on);
-  $("gFlip").setAttribute("aria-pressed",String(grill.f));
-  $("useGrey").setAttribute("aria-pressed",String(useGrey));
+  $("gCenter").disabled=!grill.on||(grill.q===0&&grill.s===0&&grill.r===0&&!grill.f);
   document.querySelectorAll("[data-tone]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tone===tone)));
   $("cClear").disabled=!board.some(Boolean);
+  $("undo").disabled=!UNDO.length;
   document.documentElement.style.setProperty("--tone",TONES[tone].fill);
 }
+function setGrill(on){if(grill.on===on)return;grill.on=on;refresh();say(on?"Laid the grill on the board.":"Took the grill off the board.");}
+function setGray(on){if(useGray===on)return;useGray=on;refresh();say(on?"Put the gray center on the board.":"Took the gray center off the board.");}
 function putCard(h,k){
   const from=board.findIndex(c=>c&&c.hue===h);
   if(from===k){sel=k;refresh();return;}
@@ -575,23 +674,38 @@ function mirrorCard(k){
 function mirrorGrill(){
   if(!grill.on)return;grill.f=!grill.f;refresh();
   if(!reduceMotion()){const f=boardSvg.querySelector("#grill .flip");f&&f.animate([{transform:"scaleX(.08)"},{transform:"scaleX(1)"}],{duration:200,easing:"cubic-bezier(.2,.8,.3,1)"});}
-  say(grill.f?"The grill is turned over: the T mark reads backwards.":"The grill is right side up.");
+  say(grill.f?"The grill is turned over.":"The grill is right side up.");
+}
+
+// ---------- undo: every settled change to the pieces is remembered ----------
+let UNDO=[],lastState=null,HOLD=false;
+const piecesState=()=>JSON.stringify({board,grill,useGray,tone});
+function record(){
+  if(drag||HOLD)return;
+  const now=piecesState();
+  if(lastState!==null&&now!==lastState){UNDO.push(lastState);if(UNDO.length>60)UNDO.shift();}
+  lastState=now;
+}
+function undo(){
+  if(drag||!UNDO.length)return;
+  const s=JSON.parse(UNDO.pop());board=s.board;grill=s.grill;useGray=s.useGray;tone=s.tone;
+  lastState=piecesState();refresh();say("Took back the last change.");
 }
 
 // ---------- scheme panel ----------
 let KEPT=[], storeOK=true;
-const arrangement=()=>({board:board.map(c=>c&&{hue:c.hue,perm:c.perm}),grill:{...grill},sel,rho,keyHue,cycle:{...cycle},useGrey,tone});
+const arrangement=()=>({board:board.map(c=>c&&{hue:c.hue,perm:c.perm}),grill:{...grill},sel,rho,keyHue,cycle:{...cycle},useGray,tone});
 function applyArrangement(a){
   board=a.board.map(c=>c&&HUES.includes(c.hue)?{hue:c.hue,perm:c.perm}:null);grill={...a.grill};sel=a.sel||0;
-  rho=a.rho;keyHue=a.keyHue;cycle=a.cycle?{...a.cycle}:{id:null,i:0};useGrey=a.useGrey!==false;tone=TONES[a.tone]?a.tone:"white";
+  rho=a.rho;keyHue=a.keyHue;cycle=a.cycle?{...a.cycle}:{id:null,i:0};useGray=grayOf(a);tone=toneOf(a.tone);
 }
 try{
   const v2=localStorage.getItem("ncc-kept-v2");
   if(v2) KEPT=JSON.parse(v2)||[];
-  else{ // schemes kept with the earlier page: keep the arrangements, recolour them with this page's palette
+  else{ // schemes kept with the earlier page: keep the arrangements, recolor them with this page's palette
     const v1=JSON.parse(localStorage.getItem("ncc-kept-v1")||"[]")||[];
     KEPT=v1.filter(k=>k&&k.arrangement&&Array.isArray(k.arrangement.board)).map(k=>{const a=k.arrangement,v=schemeOf(a);
-      return {arrangement:{board:a.board,grill:a.grill,sel:a.sel||0,rho:a.rho,keyHue:a.keyHue,cycle:a.cycle,useGrey:a.useGrey!==false,tone:"white"},hexes:v.map(e=>e.hex),labels:v.map(e=>describe(e).name),t:k.t||0};}).filter(k=>k.hexes.length);
+      return {arrangement:{board:a.board,grill:a.grill,sel:a.sel||0,rho:a.rho,keyHue:a.keyHue,cycle:a.cycle,useGray:grayOf(a),tone:"white"},hexes:v.map(e=>e.hex),labels:v.map(e=>describe(e).name),t:k.t||0};}).filter(k=>k.hexes.length);
     if(KEPT.length) localStorage.setItem("ncc-kept-v2",JSON.stringify(KEPT));
   }
 }catch(e){storeOK=false;}
@@ -600,7 +714,7 @@ function restore(k){applyArrangement(k.arrangement);drawWheel();refresh();say("R
 function tineyeUrl(v){
   const all=v.map(e=>({hex:e.hex,lab:oklab(e.hex)}));
   let pick=all;
-  if(all.length>5){ // keep five that cover the scheme: start with the most colourful, then add the most different each time
+  if(all.length>5){ // keep five that cover the scheme: start with the most colorful, then add the most different each time
     pick=[all.reduce((a,b)=>Math.hypot(b.lab[1],b.lab[2])>Math.hypot(a.lab[1],a.lab[2])?b:a)];
     while(pick.length<5){let best=null,bd=-1;for(const c of all){if(pick.includes(c))continue;const d=Math.min(...pick.map(p=>Math.hypot(p.lab[0]-c.lab[0],p.lab[1]-c.lab[1],p.lab[2]-c.lab[2])));if(d>bd){bd=d;best=c;}}pick.push(best);}
   }
@@ -612,8 +726,8 @@ function drawScheme(){
   const chipsHtml=v.map(e=>'<div style="background:'+e.hex+'"></div>').join("");
   $("strip").innerHTML=chipsHtml;$("miniStrip").innerHTML=chipsHtml;
   const preview=drag&&(drag.type==="grill"||drag.type==="turnGrill"||drag.type==="turnCard");
-  $("count").textContent=grill.on?((preview?"Nearest scheme · ":"")+v.length+" of 14 windows show a colour"):"The grill is lifted. Lay it to see a scheme.";
-  $("swatches").innerHTML=v.length?v.map(e=>{const d=describe(e);return '<li data-window="'+e.win+'"><i style="background:'+e.hex+'"></i><span>'+d.name+'<small>'+d.detail+'</small></span><button data-hex="'+e.hex+'" title="Copy">'+e.hex+'</button></li>';}).join(""):(grill.on?'<li class="empty">No colours under the windows. Slide the grill or add cards.</li>':"");
+  $("count").textContent=drag&&drag.leaving?"Let go to take the grill off the board.":grill.on?((preview?"Nearest scheme · ":"")+v.length+" of 14 windows show a color"):"The grill is off the board. Lay it to see a scheme.";
+  $("swatches").innerHTML=v.length?v.map(e=>{const d=describe(e);return '<li data-window="'+e.win+'"><i style="background:'+e.hex+'"></i><span>'+d.name+'<small>'+d.detail+'</small></span><button data-hex="'+e.hex+'" title="Copy">'+e.hex+'</button></li>';}).join(""):(grill.on?'<li class="empty">No colors under the windows. Slide the grill or add cards.</li>':"");
   ["keep","copy","share","savePng"].forEach(id=>$(id).disabled=!v.length);
   const te=$("tineye");
   if(v.length){te.href=tineyeUrl(v);te.removeAttribute("aria-disabled");te.removeAttribute("tabindex");}
@@ -636,7 +750,7 @@ async function schemePicture(v){
   x.fillStyle="#1f1f1d";x.font='500 44px "Culler Jost", Jost, "Century Gothic", sans-serif';x.fillText("New Color Culler",56,82);
   const hues=[...new Set(v.filter(e=>e.kind==="card").map(e=>NAMES[e.hue]))];
   x.font='18px "Segoe UI", system-ui, sans-serif';x.fillStyle="#55544f";
-  x.fillText("A scheme from Edith Jeanblanc Miller's colour-harmony kit: "+hues.concat(v.some(e=>e.kind==="grey")?["greys"]:[]).join(", "),58,114);
+  x.fillText("A scheme from Edith Jeanblanc Miller's color-harmony kit: "+hues.concat(v.some(e=>e.kind==="gray")?["grays"]:[]).join(", "),58,114);
   x.fillStyle=T.fill;x.beginPath();if(x.roundRect)x.roundRect(40,140,W-80,370,10);else x.rect(40,140,W-80,370);x.fill();
   if(tone==="white"){x.strokeStyle="#d6d3cb";x.lineWidth=1.5;x.stroke();}
   const n=v.length,rows=n>7?2:1,per=Math.ceil(n/rows),cell=Math.min(150,(W-140)/per),r=Math.min(cell*.4,rows===2?54:62);
@@ -648,7 +762,7 @@ async function schemePicture(v){
     x.font='14px Consolas, "Courier New", monospace';x.fillText(e.hex,cx,cy+r+44);x.textAlign="left";
   });
   x.fillStyle="#55544f";x.font='15px "Segoe UI", system-ui, sans-serif';
-  x.fillText("Colours: Peter T. Donahue's reconstruction (2026), CC BY-NC-SA 4.0. No original kit has been found yet.",56,560);
+  x.fillText("Colors: Peter T. Donahue's reconstruction (2026), CC BY-NC-SA 4.0. No original kit has been found yet.",56,560);
   x.fillText("joranomark.github.io/ShowerThoughts/new-color-culler.html",56,588);
   return c;
 }
@@ -664,7 +778,8 @@ async function savePicture(){
 let hashSync=false,hashTimer=0;
 function encodeState(){
   const p=["cards="+board.map(c=>c?c.hue+c.perm:"").join(","),"grill="+[grill.on?1:0,grill.q,grill.s,grill.r,grill.f?1:0].join(","),"wheel="+keyHue+","+Math.round(rho*100)/100];
-  if(!useGrey)p.push("grey=0");if(tone!=="white")p.push("tone="+tone);if(sel)p.push("slot="+sel);
+  if(!useGray)p.push("gray=0");if(tone!=="white")p.push("tone="+tone);if(sel)p.push("slot="+sel);
+  if(HIDDEN.size)p.push("marks="+FAM.map(f=>shown(f)?1:0).join(""));
   return p.join("&");
 }
 function decodeState(hash){
@@ -676,8 +791,10 @@ function decodeState(hash){
   if(g.length===5&&okInt(g[1])&&okInt(g[2])&&Math.abs(g[1]+g[2])<=6&&Number.isInteger(g[3])&&g[3]>=0&&g[3]<6) grill={on:g[0]!==0,q:g[1],s:g[2],r:g[3],f:g[4]===1};
   const w=(p.get("wheel")||"").split(",").map(Number);
   if(w.length===2&&Number.isInteger(w[0])&&w[0]>=0&&w[0]<11&&Number.isFinite(w[1])){keyHue=w[0];rho=mod(w[1],11);cycle={id:null,i:0};}
-  useGrey=p.get("grey")!=="0";tone=TONES[p.get("tone")]?p.get("tone"):"white";
+  useGray=p.get("gray")!=="0";tone=toneOf(p.get("tone"));
   const s=Number(p.get("slot")||0);sel=Number.isInteger(s)&&s>=0&&s<6?s:0;
+  const mk=p.get("marks")||"";HIDDEN=new Set();
+  if(/^[01]{6}$/.test(mk))FAM.forEach((f,i)=>{if(mk[i]==="0")HIDDEN.add(f.id);});
   return true;
 }
 function syncHash(){if(!hashSync)return;clearTimeout(hashTimer);hashTimer=setTimeout(()=>{try{history.replaceState(null,"","#"+encodeState());}catch(e){}},250);}
@@ -687,16 +804,18 @@ function shareLink(){
   copyText(url,"Link copied. It opens this arrangement.");
 }
 
-function refresh(){if(drag&&drag.type==="grill")finishGrill(false);WORLD=buildWorld();drawBoard();drawTray();drawTools();drawLesson();drawScheme();syncHash();}
+function refresh(){if(drag&&drag.type==="grill")finishGrill(false);record();WORLD=buildWorld();drawBoard();drawTray();drawTools();drawLesson();drawScheme();syncHash();}
 
-// ---------- dragging: the grill, the turn handles, the cards ----------
+// ---------- dragging: the grill, the turn buttons, the cards, the pieces in the tray ----------
 let drag=null,suppressClick=false;
 const DRAG_MIN=4;
 function svgPoint(svg,cx,cy){const m=svg.getScreenCTM().inverse();return [m.a*cx+m.c*cy+m.e,m.b*cx+m.d*cy+m.f];}
 function capture(el,id){try{el.setPointerCapture(id);}catch(e){}}
-const grillLimit=6;
+// The grill slides within six steps of the middle. Dragged well past that (LIFT_AT), or onto its spot in the tray,
+// it comes off the board; dragged from the tray, it is laid once it is within ADOPT_AT of the middle.
+const grillLimit=6, LIFT_AT=250, ADOPT_AT=215;
 const dragBoundary=RING.map(([q,s])=>xy(q*grillLimit,s*grillLimit));
-function boundedCentre(x,y){
+function boundedCenter(x,y){
   const q=x/(S3/2*D),s=y/D-q/2;
   if(Math.max(Math.abs(q),Math.abs(s),Math.abs(q+s))<=grillLimit)return [x,y];
   // Project onto the nearest edge, so the grill can still slide along the rim.
@@ -709,50 +828,71 @@ function boundedCentre(x,y){
   });
   return best;
 }
+const stepAt=(x,y)=>{const q=x/(S3/2*D);return cubeRound(q,y/D-q/2);};
+const inRect=(el,cx,cy)=>{const b=el.getBoundingClientRect();return cx>=b.left&&cx<=b.right&&cy>=b.top&&cy<=b.bottom;};
+const nearBoard=(ev,r)=>Math.hypot(...svgPoint(boardSvg,ev.clientX,ev.clientY))<=r;
+const clickGuard=()=>{suppressClick=true;setTimeout(()=>{suppressClick=false;},0);};
 function startGrillDrag(ev,node){
   const [x,y]=svgPoint(boardSvg,ev.clientX,ev.clientY);
   const matrix=new DOMMatrixReadOnly(getComputedStyle(node).transform);
   node.getAnimations().forEach(a=>a.cancel());
   node.setAttribute("transform","translate("+matrix.e+" "+matrix.f+")");
-  drag={type:"grill",id:ev.pointerId,node,offsetX:x-matrix.e,offsetY:y-matrix.f,cx:matrix.e,cy:matrix.f,startQ:grill.q,startS:grill.s};
+  drag={type:"grill",id:ev.pointerId,node,offsetX:x-matrix.e,offsetY:y-matrix.f,cx:matrix.e,cy:matrix.f,startQ:grill.q,startS:grill.s,homeQ:grill.q,homeS:grill.s,leaving:false,fromTray:false};
   capture(boardSvg,ev.pointerId);boardSvg.classList.add("dragging");
   markWindow(null);drawScheme();ev.preventDefault();
 }
+// The grill dragged from the tray reaches the board: lay it under the pointer and carry on as a grill drag.
+function adoptGrill(ev){
+  const id=drag.id,homeQ=grill.q,homeS=grill.s,wasOn=grill.on;drag=null;hideGhost();
+  const [cx,cy]=boundedCenter(...svgPoint(boardSvg,ev.clientX,ev.clientY)),[q,s]=stepAt(cx,cy);
+  grill.on=true;grill.q=q;grill.s=s;HOLD=true;refresh();HOLD=false;
+  const node=$("grill");node.setAttribute("transform","translate("+cx+" "+cy+")");
+  drag={type:"grill",id,node,offsetX:0,offsetY:0,cx,cy,startQ:q,startS:s,homeQ,homeS,wasOn,leaving:false,fromTray:true};
+  boardSvg.classList.add("dragging");drawScheme();
+}
 function followGrill(ev){
-  const [x,y]=svgPoint(boardSvg,ev.clientX,ev.clientY);
-  const [cx,cy]=boundedCentre(x-drag.offsetX,y-drag.offsetY);
+  const [x,y]=svgPoint(boardSvg,ev.clientX,ev.clientY),ux=x-drag.offsetX,uy=y-drag.offsetY;
+  const leaving=Math.hypot(ux,uy)>LIFT_AT||inRect(trayPiece("grill"),ev.clientX,ev.clientY);
+  const [cx,cy]=boundedCenter(ux,uy);
   drag.node.setAttribute("transform","translate("+cx+" "+cy+")");
   drag.cx=cx;drag.cy=cy;
-  const q=cx/(S3/2*D),[nq,ns]=cubeRound(q,cy/D-q/2);
-  if(grill.q!==nq||grill.s!==ns){grill.q=nq;grill.s=ns;drawScheme();}
+  const [nq,ns]=stepAt(cx,cy);let changed=false;
+  if(grill.q!==nq||grill.s!==ns){grill.q=nq;grill.s=ns;changed=true;}
+  if(leaving!==drag.leaving){drag.leaving=leaving;drag.node.classList.toggle("leaving",leaving);trayPiece("grill").classList.toggle("drop",leaving);changed=true;}
+  if(changed)drawScheme();
 }
 function finishGrill(animate){
   const d=drag;if(!d||d.type!=="grill")return;
-  drag=null;boardSvg.classList.remove("dragging");
+  drag=null;boardSvg.classList.remove("dragging");trayPiece("grill").classList.remove("drop");d.node.classList.remove("leaving");
+  if(d.leaving){ // let go off the board: back to the tray, remembering where it lay
+    grill.on=false;grill.q=d.fromTray?d.homeQ:d.startQ;grill.s=d.fromTray?d.homeS:d.startS;
+    refresh();say("Took the grill off the board.");return;
+  }
   const [x,y]=xy(grill.q,grill.s);
   d.node.setAttribute("transform","translate("+x+" "+y+")");
-  const hp=grillHandleAt(),handle=d.node.querySelector("[data-gturn]");
-  if(handle)handle.setAttribute("transform","translate("+f2(hp[0])+","+f2(hp[1])+")"+scaled());
+  seatGrillButtons(d.node);
   if(animate&&Math.hypot(x-d.cx,y-d.cy)>.2&&!reduceMotion())
     d.node.animate([{transform:"translate("+d.cx+"px,"+d.cy+"px)"},{transform:"translate("+x+"px,"+y+"px)"}],{duration:130,easing:"cubic-bezier(.18,.75,.22,1)"});
-  drawScheme();syncHash();
+  record();drawTray();drawTools();drawScheme();syncHash();
 }
 function startTurn(ev,what,k){
-  const centre=what==="grill"?xy(grill.q,grill.s):SLOTS[k].g;
+  const center=what==="grill"?xy(grill.q,grill.s):SLOTS[k].g;
   const [x,y]=svgPoint(boardSvg,ev.clientX,ev.clientY);
   const node=what==="grill"?$("grillSpin"):boardSvg.querySelector('.card[data-card-slot="'+k+'"]');
-  drag={type:what==="grill"?"turnGrill":"turnCard",id:ev.pointerId,k,centre,last:Math.atan2(y-centre[1],x-centre[0]),delta:0,moved:false,sx:ev.clientX,sy:ev.clientY,node,
-    startR:grill.r,startPerm:what==="grill"?null:board[k].perm};
+  drag={type:what==="grill"?"turnGrill":"turnCard",id:ev.pointerId,k,center,last:Math.atan2(y-center[1],x-center[0]),delta:0,moved:false,sx:ev.clientX,sy:ev.clientY,node,
+    startR:grill.r,startPerm:what==="grill"?null:board[k].perm,button:what==="grill"?boardSvg.querySelector("[data-gturn]"):null,corner:GB.turn};
   if(what==="card"&&sel!==k){sel=k;boardSvg.querySelectorAll(".tab").forEach((t,i)=>t.classList.toggle("sel",t.querySelector("[data-turn]")?.dataset.turn===String(k)));}
   capture(boardSvg,ev.pointerId);boardSvg.classList.add("dragging");ev.preventDefault();
 }
+const buttonAt=(corner,deg)=>{const p=cornerAt(corner);return (deg?"rotate("+f2(deg)+") ":"")+"translate("+f2(p[0])+","+f2(p[1])+")"+scaled();};
 function followTurn(ev){
   if(!drag.moved&&Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<DRAG_MIN)return;
   drag.moved=true;
-  const [x,y]=svgPoint(boardSvg,ev.clientX,ev.clientY),a=Math.atan2(y-drag.centre[1],x-drag.centre[0]);
+  const [x,y]=svgPoint(boardSvg,ev.clientX,ev.clientY),a=Math.atan2(y-drag.center[1],x-drag.center[0]);
   let da=(a-drag.last)*180/Math.PI;da=((da+540)%360)-180;drag.last=a;drag.delta+=da;
   if(drag.type==="turnGrill"){
     drag.node&&drag.node.setAttribute("transform","rotate("+f2(60*drag.startR+drag.delta)+")");
+    drag.button&&drag.button.setAttribute("transform",buttonAt(drag.corner,drag.delta)); // the button rides round with the grill
     const r=mod(drag.startR+Math.round(drag.delta/60),6);if(r!==grill.r){grill.r=r;drawScheme();}
   }else{
     const g=SLOTS[drag.k].g;drag.node&&drag.node.setAttribute("transform","rotate("+f2(drag.delta)+" "+f2(g[0])+" "+f2(g[1])+")");
@@ -761,11 +901,12 @@ function followTurn(ev){
 }
 function finishTurn(){
   const d=drag;drag=null;boardSvg.classList.remove("dragging");
-  if(!d.moved){ // a click: one step clockwise
+  if(!d.moved){ // a click: one step clockwise, and the button stays under the pointer
     if(d.type==="turnGrill")grill.r=mod(d.startR+1,6);else board[d.k].perm=snapPerm(d.k,d.startPerm,120);
     refresh();return;
   }
   const step=d.type==="turnGrill"?60:120,target=Math.round(d.delta/step)*step;
+  if(d.type==="turnGrill"){GB.turn=mod(d.corner+target/60,6);d.button&&d.button.setAttribute("transform",buttonAt(GB.turn,0));}
   if(d.node&&!reduceMotion()&&Math.abs(target-d.delta)>.5){
     const base=d.type==="turnGrill"?60*d.startR:0,g=d.type==="turnGrill"?[0,0]:SLOTS[d.k].g;
     d.node.removeAttribute("transform");d.node.style.transformBox="view-box";d.node.style.transformOrigin=g[0]+"px "+g[1]+"px";
@@ -780,20 +921,33 @@ function slotAt(cx,cy){
   let best=-1,bd=Infinity;SLOTS.forEach((sl,k)=>{const d=Math.hypot(x-sl.g[0],y-sl.g[1]);if(d<bd){bd=d;best=k;}});
   return best;
 }
-function showGhost(h){ghost.innerHTML=miniCardSvg(h);ghost.hidden=false;}
+function showGhost(svg){ghost.innerHTML=svg;ghost.hidden=false;}
 function moveGhost(x,y){ghost.style.transform="translate("+(x-43)+"px,"+(y-38)+"px)";}
 function hideGhost(){ghost.hidden=true;ghost.classList.remove("away");}
+// Pieces picked up from the board (the grill must be off): a card, or the gray center.
 function startCardMove(ev,k){
   drag={type:"moveCard",id:ev.pointerId,k,hue:board[k].hue,sx:ev.clientX,sy:ev.clientY,moved:false};
+  capture(boardSvg,ev.pointerId);ev.preventDefault();
+}
+function startGrayMove(ev){
+  drag={type:"moveGray",piece:"gray",id:ev.pointerId,sx:ev.clientX,sy:ev.clientY,moved:false};
   capture(boardSvg,ev.pointerId);ev.preventDefault();
 }
 function followMove(ev){
   if(!drag.moved){
     if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<DRAG_MIN)return;
-    drag.moved=true;showGhost(drag.hue);
+    drag.moved=true;showGhost(drag.piece==="grill"?miniGrillSvg():drag.piece==="gray"?miniGraySvg():miniCardSvg(drag.hue));
     if(drag.type==="moveCard")boardSvg.querySelector('.card[data-card-slot="'+drag.k+'"]')?.classList.add("lifting");
+    if(drag.type==="moveGray")boardSvg.querySelector(".neutral")?.classList.add("lifting");
   }
   moveGhost(ev.clientX,ev.clientY);
+  if(drag.piece==="grill"){if(nearBoard(ev,ADOPT_AT))adoptGrill(ev);return;}
+  if(drag.piece==="gray"){
+    const over=nearBoard(ev,RB*1.02);
+    ghost.classList.toggle("away",drag.type==="moveGray"&&!over);
+    $("grayHome").classList.toggle("drop",over&&!useGray);
+    return;
+  }
   const t=slotAt(ev.clientX,ev.clientY);
   ghost.classList.toggle("away",drag.type==="moveCard"&&t<0);
   if(t!==dropSlot){dropSlot=t;highlightDrop();}
@@ -801,7 +955,13 @@ function followMove(ev){
 function finishMove(ev){
   const d=drag;drag=null;hideGhost();dropSlot=-1;
   if(!d.moved){if(d.type==="moveCard"){sel=d.k;refresh();}return;}
-  suppressClick=true;setTimeout(()=>{suppressClick=false;},0);
+  clickGuard();
+  if(d.piece==="grill"){refresh();return;} // it never reached the board
+  if(d.piece==="gray"){
+    const over=nearBoard(ev,RB*1.02);
+    if(d.type==="trayPiece"&&over&&!useGray)setGray(true);else if(d.type==="moveGray"&&!over)setGray(false);else refresh();
+    return;
+  }
   const t=slotAt(ev.clientX,ev.clientY);
   if(d.type==="tray"){if(t>=0)putCard(d.hue,t);else refresh();return;}
   if(t<0){board[d.k]=null;sel=d.k;refresh();say("Took "+d.hue+" off the board.");return;}
@@ -811,7 +971,12 @@ function finishMove(ev){
 }
 function cancelDrag(){
   if(!drag)return;const d=drag;
-  if(d.type==="grill"){grill.q=d.startQ;grill.s=d.startS;finishGrill(false);return;}
+  if(d.type==="grill"){
+    d.leaving=false;grill.q=d.startQ;grill.s=d.startS;
+    if(!d.fromTray){finishGrill(false);return;}
+    drag=null;boardSvg.classList.remove("dragging");trayPiece("grill").classList.remove("drop");
+    grill.on=d.wasOn;grill.q=d.homeQ;grill.s=d.homeS;refresh();return;
+  }
   drag=null;hideGhost();dropSlot=-1;boardSvg.classList.remove("dragging");
   if(d.type==="turnGrill")grill.r=d.startR;
   if(d.type==="turnCard"&&board[d.k])board[d.k].perm=d.startPerm;
@@ -824,8 +989,10 @@ boardSvg.addEventListener("pointerdown",ev=>{
   const th=t.closest("[data-turn]");if(th){startTurn(ev,"card",+th.dataset.turn);return;}
   if(t.closest("[data-gturn]")){startTurn(ev,"grill");return;}
   const g=t.closest("#grill");if(grill.on&&g){startGrillDrag(ev,g);return;}
-  const c=t.closest("[data-card-slot]");if(!grill.on&&c){startCardMove(ev,+c.dataset.cardSlot);return;}
-  const sl=t.closest("[data-slot]");if(!grill.on&&sl){sel=+sl.dataset.slot;refresh();}
+  if(grill.on)return;
+  if(t.closest(".neutral")){startGrayMove(ev);return;}
+  const c=t.closest("[data-card-slot]");if(c){startCardMove(ev,+c.dataset.cardSlot);return;}
+  const sl=t.closest("[data-slot]");if(sl){sel=+sl.dataset.slot;refresh();}
 });
 boardSvg.addEventListener("click",ev=>{
   const m=ev.target.closest("[data-mirror]");if(m){mirrorCard(+m.dataset.mirror);return;}
@@ -833,7 +1000,8 @@ boardSvg.addEventListener("click",ev=>{
 });
 trayEl.addEventListener("pointerdown",ev=>{
   const b=ev.target.closest(".mini");if(!b||ev.button!==0||drag)return;
-  drag={type:"tray",id:ev.pointerId,hue:b.dataset.card,sx:ev.clientX,sy:ev.clientY,moved:false};
+  drag=b.dataset.piece?{type:"trayPiece",piece:b.dataset.piece,id:ev.pointerId,sx:ev.clientX,sy:ev.clientY,moved:false}
+    :{type:"tray",id:ev.pointerId,hue:b.dataset.card,sx:ev.clientX,sy:ev.clientY,moved:false};
   capture(b,ev.pointerId);
 });
 window.addEventListener("pointermove",ev=>{
@@ -842,13 +1010,17 @@ window.addEventListener("pointermove",ev=>{
 });
 window.addEventListener("pointerup",ev=>{
   if(!drag||ev.pointerId!==drag.id)return;
-  if(drag.type==="grill"){followGrill(ev);finishGrill(true);}else if(drag.type==="turnGrill"||drag.type==="turnCard")finishTurn();else finishMove(ev);
+  if(drag.type==="grill"){if(drag.fromTray)clickGuard();followGrill(ev);finishGrill(true);}
+  else if(drag.type==="turnGrill"||drag.type==="turnCard")finishTurn();else finishMove(ev);
 });
 window.addEventListener("pointercancel",ev=>{if(drag&&ev.pointerId===drag.id)cancelDrag();});
 window.addEventListener("blur",cancelDrag);
 let resizeTimer=0;
 window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!drag&&handleScale()!==HS)drawBoard();},150);});
-document.addEventListener("keydown",ev=>{if(drag&&ev.key==="Escape"){cancelDrag();ev.preventDefault();}});
+document.addEventListener("keydown",ev=>{
+  if(drag&&ev.key==="Escape"){cancelDrag();ev.preventDefault();}
+  else if((ev.ctrlKey||ev.metaKey)&&!ev.shiftKey&&!ev.altKey&&ev.key.toLowerCase()==="z"){undo();ev.preventDefault();}
+});
 function markWindow(row){
   const ring=$("windowFocus");if(!ring)return;
   ring.setAttribute("visibility",row&&!drag?"visible":"hidden");
@@ -859,15 +1031,25 @@ for(const type of ["pointerover","focusin"])swatchList.addEventListener(type,ev=
 for(const type of ["pointerleave","focusout"])swatchList.addEventListener(type,()=>markWindow(null));
 function moveGrill(dq,ds){const q=grill.q+dq,s=grill.s+ds;if(Math.max(Math.abs(q),Math.abs(s),Math.abs(q+s))>6)return false;grill.q=q;grill.s=s;refresh();return true;}
 boardSvg.addEventListener("keydown",ev=>{
-  if(drag)return;
+  if(drag||ev.ctrlKey||ev.metaKey||ev.altKey)return;
   const k=ev.key,lower=k.length===1?k.toLowerCase():k;
+  const hd=ev.target.closest(".handle");
+  if(hd&&(k==="Enter"||k===" ")){ // a button on the board, pressed from the keyboard
+    const d=hd.dataset;let again;
+    if(d.turn!==undefined){turnCard(+d.turn,120);again='[data-turn="'+d.turn+'"]';}
+    else if(d.mirror!==undefined){mirrorCard(+d.mirror);again='[data-mirror="'+d.mirror+'"]';}
+    else if(d.gturn){grill.r=mod(grill.r+1,6);refresh();again="[data-gturn]";}
+    else{mirrorGrill();again="[data-gmirror]";}
+    boardSvg.querySelector(again)?.focus();ev.preventDefault();return;
+  }
   const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-2,1],ArrowRight:[2,-1],q:[-1,0],e:[1,-1],z:[-1,1],c:[1,0]}[lower];
   if(m){if(grill.on)moveGrill(...m);ev.preventDefault();return;}
   if(/^[1-6]$/.test(k)){sel=+k-1;refresh();say("Picked the "+SLOT_NAMES[sel]+" slot"+(board[sel]?" ("+board[sel].hue+").":"."));ev.preventDefault();return;}
   switch(lower){
     case "r":if(grill.on){grill.r=mod(grill.r+(ev.shiftKey?-1:1),6);refresh();}break;
     case "f":mirrorGrill();break;
-    case "g":grill.on=!grill.on;refresh();break;
+    case "g":setGrill(!grill.on);break;
+    case "n":setGray(!useGray);break;
     case "t":turnCard(sel,ev.shiftKey?-120:120);break;
     case "m":mirrorCard(sel);break;
     case "Delete":case "Backspace":if(board[sel]){const h=board[sel].hue;board[sel]=null;refresh();say("Took "+h+" off the board.");}break;
@@ -896,23 +1078,25 @@ wheelSvg.addEventListener("keydown",ev=>{
 });
 document.addEventListener("click",ev=>{
   const b=ev.target.closest("button");if(!b)return;
-  if(b.classList.contains("mini")){if(!suppressClick)putCard(b.dataset.card,sel);return;}
+  if(b.classList.contains("mini")){
+    if(suppressClick)return;
+    if(b.dataset.piece==="grill")setGrill(!grill.on);else if(b.dataset.piece==="gray")setGray(!useGray);else putCard(b.dataset.card,sel);
+    return;
+  }
   if(b.dataset.partner)tryPartner(b.dataset.partner);
   else if(b.dataset.fam)famClick(b.dataset.fam);
   else if(b.dataset.use)useFamily(b.dataset.use);
-  else if(b.dataset.tone){tone=b.dataset.tone;refresh();say(tone==="white"?"White grill, as in the kit.":"A "+tone+" grill: watch the same colours change.");}
+  else if(b.dataset.tone){tone=b.dataset.tone;refresh();say(tone==="white"?"White grill, as in the kit.":"A "+tone+" grill: watch the same colors change.");}
   else if(b.dataset.hex)copyText(b.dataset.hex);
   else if(b.dataset.restore!==undefined)restore(KEPT[+b.dataset.restore]);
   else if(b.dataset.kcopy!==undefined)copyText(KEPT[+b.dataset.kcopy].hexes.join(" "));
   else if(b.dataset.kdel!==undefined){KEPT.splice(+b.dataset.kdel,1);saveKept();drawScheme();}
   else switch(b.id){
     case "turnL":turn(-1);break;case "turnR":turn(1);break;
-    case "gToggle":grill.on=!grill.on;refresh();break;
-    case "gCentre":grill.q=0;grill.s=0;grill.r=0;grill.f=false;refresh();break;
-    case "gRotL":grill.r=mod(grill.r-1,6);refresh();break;case "gRotR":grill.r=mod(grill.r+1,6);refresh();break;
-    case "gFlip":mirrorGrill();break;
-    case "useGrey":useGrey=!useGrey;refresh();break;
-    case "cClear":board=[null,null,null,null,null,null];refresh();break;
+    case "marksAll":showMarks(FAM.map(f=>f.id));break;case "marksNone":showMarks([]);break;
+    case "gCenter":grill.q=0;grill.s=0;grill.r=0;grill.f=false;GB={...GB_HOME};refresh();break;
+    case "undo":undo();break;
+    case "cClear":board=[null,null,null,null,null,null];refresh();say("Cleared the board. Undo brings the cards back.");break;
     case "keep":{const v=sortedVisible();if(v.length){KEPT.unshift({arrangement:arrangement(),hexes:v.map(e=>e.hex),labels:v.map(e=>describe(e).name),t:Date.now()});saveKept();drawScheme();say("Kept. Reopen it from the list below.");}break;}
     case "copy":copyText(sortedVisible().map(e=>e.hex).join(" "));break;
     case "share":shareLink();break;
@@ -924,7 +1108,8 @@ document.addEventListener("click",ev=>{
 const START=location.hash,SELFTEST=START==="#selftest";
 if(!SELFTEST&&!decodeState(START)&&/lifted/.test(START))grill.on=false;
 $("hueRule").innerHTML=HUES.map(h=>'<i style="background:'+PRINT[h]["40"]+'"></i>').join("");
-legend();drawWheel();refresh();
+legend();buildTray();drawWheel();refresh();
+$("legend").addEventListener("change",ev=>{const id=ev.target.dataset.show;if(!id)return;if(ev.target.checked)HIDDEN.delete(id);else HIDDEN.add(id);drawWheel();});
 if(SELFTEST)selfTest();
 else{const on=()=>{hashSync=true;};document.addEventListener("pointerdown",on,{capture:true,once:true});document.addEventListener("keydown",on,{capture:true,once:true});}
 
@@ -936,14 +1121,14 @@ async function selfTest(){
   const saved=arrangement();
   const cl=(x,y)=>{const M=boardSvg.getScreenCTM();return [M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f];};
   const fire=(t,x,y,el)=>el.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,bubbles:true,cancelable:true,pointerId:1,isPrimary:true,button:0,buttons:t==="pointerup"?0:1,pointerType:"mouse"}));
-  const centreOf=el=>{const b=el.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2];};
+  const centerOf=el=>{const b=el.getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2];};
   const around=(x,y,cx,cy,deg)=>{const t=deg*Math.PI/180;return [cx+(x-cx)*Math.cos(t)-(y-cy)*Math.sin(t),cy+(x-cx)*Math.sin(t)+(y-cy)*Math.cos(t)];};
   const click=el=>el.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true}));
   try{
     // palette and introduction
-    ok(typeof PAL==="undefined"&&!document.querySelector('[name="source"]')&&colourAt({hue:"T",x:4,y:0})==="#00aec5"&&PRINT_GREY[5]==="#222222","one palette, Donahue's: his turquoise and darkest grey, and no palette switch");
-    ok(HUES.every(h=>CELLS.every(([x,y])=>/^#[0-9a-f]{6}$/.test(PRINT[h][""+x+y]))),"palette: 11 hues x 10 swatches, all valid colours");
-    ok(describe({hue:"R",x:4,y:0}).name==="R · ea","swatch names use Donahue's letters (R · ea is red's full colour)");
+    ok(typeof PAL==="undefined"&&!document.querySelector('[name="source"]')&&colorAt({hue:"T",x:4,y:0})==="#00aec5"&&PRINT_GRAY[5]==="#222222","one palette, Donahue's: his turquoise and darkest gray, and no palette switch");
+    ok(HUES.every(h=>CELLS.every(([x,y])=>/^#[0-9a-f]{6}$/.test(PRINT[h][""+x+y]))),"palette: 11 hues x 10 swatches, all valid colors");
+    ok(describe({hue:"R",x:4,y:0}).name==="R · ea","swatch names use Donahue's letters (R · ea is red's full color)");
     const gh=document.querySelector("#original a");
     ok($("about")&&$("how")&&gh&&gh.href.startsWith("https://github.com/JoranOmark/ShowerThoughts/issues/new"),"introduction: who Miller was, how it works, and a GitHub link for owners of an original");
     for(const h of ["G","BG"]){const b=document.querySelector('[data-partner="'+h+'"]');b.click();
@@ -954,7 +1139,7 @@ async function selfTest(){
     ok(pts.every(p=>{const m=mir(mir(p));return m[0]===p[0]&&m[1]===p[1];}),"turning over twice returns every point");
     ok(pts.every(p=>{const a=xy(...rot(p,1)),b=xy(...p),t=Math.PI/3;return Math.abs(a[0]-(b[0]*Math.cos(t)-b[1]*Math.sin(t)))<1e-9&&Math.abs(a[1]-(b[0]*Math.sin(t)+b[1]*Math.cos(t)))<1e-9;}),"a lattice turn equals the drawn 60-degree rotation");
     board=HUES.slice(0,6).map((h,i)=>({hue:h,perm:i}));WORLD=buildWorld();
-    ok(WORLD.size===66,"six cards and the grey hexagon fill 66 distinct cells (got "+WORLD.size+")");
+    ok(WORLD.size===66,"six cards and the gray hexagon fill 66 distinct cells (got "+WORLD.size+")");
     let inside=true;for(let k=0;k<6;k++)for(const c of cardCells(k)){const [x,y]=xy(c.q,c.s);if(Math.hypot(x,y)>RB*.87)inside=false;}
     ok(inside,"every swatch lies inside the board");
     board[0]={hue:"R",perm:0};const cc=cardCells(0),at=(x,y)=>cc.find(c=>c.x===x&&c.y===y),C0=SLOTS[0].cor;
@@ -977,14 +1162,25 @@ async function selfTest(){
     cycle={id:null,i:0};famClick("four");ok(hues("four")==="R-YG","four/seven from red: R and YG");
     cycle={id:null,i:0};famClick("tetrad");const tt=famHues(FAM[4]).sort((a,b)=>a-b),gaps=tt.map((v,i)=>mod(tt[(i+1)%4]-v,11)).sort().join("");
     ok(gaps==="2333","tetrad gaps are 3, 3, 3 and 2 steps ("+tt.map(i=>HUES[i]).join("-")+")");
-    let snapOK=true;rho=SNAPS[5];for(let i=0;i<SNAPS.length;i++){turn(1);if(!FAM.some(aligned))snapOK=false;}ok(snapOK,"every Turn stop lines up a mark ("+SNAPS.length+" stops)");
+    let snapOK=true;const S0=snaps();rho=S0[5];for(let i=0;i<S0.length;i++){turn(1);if(!FAM.some(aligned))snapOK=false;}ok(snapOK&&S0.length===44,"every Turn stop lines up a mark ("+S0.length+" stops)");
+    // marks taken off the disc
+    const marksOn=q=>wheelSvg.querySelectorAll(q||".mark").length;
+    showMarks(["tetrad"]);
+    ok(snaps().length===11&&marksOn()===4&&marksOn('.mark[data-mark="tetrad"]')===4,"with only the tetrad ticked, the disc shows its four squares and Turn has eleven stops");
+    let onlyOK=true;for(let i=0;i<11;i++){turn(1);if(!aligned(FAM[4]))onlyOK=false;}ok(onlyOK,"each of those stops lines up the tetrad");
+    showMarks([]);const rBefore=rho;turn(1);
+    ok(marksOn()===0&&rho===rBefore&&$("turnR").disabled&&$("readout").textContent.includes("Every mark"),"with no box ticked the disc is bare and Turn rests");
+    famClick("triad");ok(shown(FAM[2])&&aligned(FAM[2])&&document.querySelector('[data-show="triad"]').checked,"pressing a family's button brings its marks back");
+    document.querySelector('[data-show="anal"]').click();
+    ok(shown(FAM[3])&&marksOn('.mark[data-mark="anal"]')===3&&snaps().length===11,"ticking a box puts that family's marks back on the disc");
+    $("marksAll").click();ok(HIDDEN.size===0&&marksOn()===17,"Show all returns all 17 marks");
     // grill: windows read what is under them
     board=[{hue:"R",perm:2},null,null,{hue:"BG",perm:2},null,null];grill={on:true,q:0,s:0,r:0,f:false};sel=0;refresh();
     const v0=visible();ok(v0.length>0&&v0.every(e=>WORLD.get(key(...winWorld(WIN[e.win]))).hex===e.hex),"each window shows the swatch under it ("+v0.length+" visible)");
     ok(boardSvg.querySelectorAll("#gmask polygon").length===14,"the grill has 14 window openings");
     ok(boardSvg.querySelector("#gmask .window-neck")&&Math.abs(Math.hypot(...xy(WIN[13][0]-WIN[12][0],WIN[13][1]-WIN[12][1]))-D)<1e-8,"the double window joins two positions one step apart");
     const before=visible().map(e=>e.hex).join();for(let i=0;i<6;i++)grill.r=mod(grill.r+1,6);ok(visible().map(e=>e.hex).join()===before,"six grill turns give the same scheme back");
-    ok(visible().every(e=>e.kind==="grey"||board.some(c=>c&&c.hue===e.hue)),"windows over empty slots show no colour");
+    ok(visible().every(e=>e.kind==="gray"||board.some(c=>c&&c.hue===e.hue)),"windows over empty slots show no color");
     // drag the grill one column to the right
     const face=()=>boardSvg.querySelector("#grill .grill-face");
     const [sx,sy]=cl(0,-2*D),[ex,ey]=cl(S3/2*D,-2*D+D/2),along=t=>[sx+t*(ex-sx),sy+t*(ey-sy)];
@@ -999,36 +1195,52 @@ async function selfTest(){
     ok(Math.max(Math.abs(grill.q),Math.abs(grill.s),Math.abs(grill.q+grill.s))===6,"dragging past the rim previews a legal edge position");
     fire("pointercancel",sx,sy,boardSvg);
     ok(drag===null&&grill.q===1&&grill.s===0&&!boardSvg.classList.contains("dragging"),"a cancelled drag returns the grill to where it started");
-    // the grill's turn handle and mirror icon
-    grill={on:true,q:0,s:0,r:0,f:false};refresh();
-    let hd=boardSvg.querySelector("[data-gturn]");const [hx,hy]=centreOf(hd),[gx0,gy0]=cl(0,0);
+    // the grill's own two buttons, on its corners
+    grill={on:true,q:0,s:0,r:0,f:false};GB={...GB_HOME};refresh();
+    ok(boardSvg.querySelectorAll("#grill .handle.on-grill").length===2&&!boardSvg.querySelector("#grill > .handle:not(.on-grill)"),"the grill carries its own turn button and mirror button");
+    let hd=boardSvg.querySelector("[data-gturn]");const [hx,hy]=centerOf(hd),[gx0,gy0]=cl(0,0);
     fire("pointerdown",hx,hy,hd);[20,40,55,65].forEach(d=>fire("pointermove",...around(hx,hy,gx0,gy0,d),boardSvg));
-    ok(grill.r===1&&$("count").textContent.startsWith("Nearest"),"dragging the grill's turn handle 65 degrees previews one 60-degree turn");
-    fire("pointerup",...around(hx,hy,gx0,gy0,65),boardSvg);
-    ok(grill.r===1&&drag===null,"letting go of the turn handle settles the grill one step round");
-    hd=boardSvg.querySelector("[data-gturn]");const [hx2,hy2]=centreOf(hd);fire("pointerdown",hx2,hy2,hd);fire("pointerup",hx2,hy2,hd);
-    ok(grill.r===2,"a click on the grill's turn handle turns it one more step");
-    const gsave={...grill};let reach=true;
-    for(const hs of [1,1.4]){const keep=HS;HS=hs;for(let q=-6;q<=6;q++)for(let s=-6;s<=6;s++){if(Math.abs(q+s)>6)continue;grill.q=q;grill.s=s;const [X,Y]=xy(q,s),p=grillHandleAt();if(Math.max(Math.abs(X+p[0]),Math.abs(Y+p[1]))>handleLimit())reach=false;}HS=keep;}
-    grill=gsave;ok(reach,"the grill's turn handle stays on the board wherever the grill is");
-    click(boardSvg.querySelector("[data-gmirror]"));ok(grill.f===true,"the mirror icon on the grill turns it over");
+    ok(grill.r===1&&$("count").textContent.startsWith("Nearest"),"dragging the grill's turn button 65 degrees previews one 60-degree turn");
+    const [rx,ry]=centerOf(hd),[wx,wy]=around(hx,hy,gx0,gy0,65);
+    ok(Math.hypot(rx-wx,ry-wy)<3,"the turn button rides round under the pointer");
+    fire("pointerup",wx,wy,boardSvg);
+    ok(grill.r===1&&drag===null&&GB.turn===GB_HOME.turn+1&&GB.mirror!==GB.turn,"letting go settles the grill one step round, with the button on the next corner");
+    hd=boardSvg.querySelector("[data-gturn]");const [hx2,hy2]=centerOf(hd);fire("pointerdown",hx2,hy2,hd);fire("pointerup",hx2,hy2,hd);
+    const [hx3,hy3]=centerOf(boardSvg.querySelector("[data-gturn]"));
+    ok(grill.r===2&&Math.hypot(hx3-hx2,hy3-hy2)<.5,"a click on the turn button turns the grill one more step, and the button stays where it is");
+    boardSvg.querySelector("[data-gturn]").dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+    ok(grill.r===3&&boardSvg.querySelector("[data-gturn]").getAttribute("role")==="button","Enter on the turn button turns the grill from the keyboard");
+    const gsave={...grill},bsave=board,gbsave={...GB};let seated=true,closest=Infinity;
+    board=HUES.slice(0,6).map(h=>({hue:h,perm:2}));
+    for(const hs of [1,1.4]){const keep=HS;HS=hs;
+      for(let q=-6;q<=6;q++)for(let s=-6;s<=6;s++){if(Math.abs(q+s)>6)continue;
+        for(let r=0;r<6;r++)for(const f of [false,true]){grill={on:true,q,s,r,f};placeGrillButtons();
+          if(GB.turn===GB.mirror)seated=false;
+          for(const i of [GB.turn,GB.mirror]){const p=cornerAt(i);
+            if(cornerCost(i)!==0)seated=false; // in the picture, and clear of the cards' buttons
+            for(const w of WIN){const [ax,ay]=xy(...rot(f?mir(w):w,r));closest=Math.min(closest,Math.hypot(p[0]-ax,p[1]-ay)-.5*D-GB_R*hs);}
+          }}}
+      HS=keep;}
+    board=bsave;grill=gsave;GB=gbsave;
+    ok(seated&&closest>0,"wherever the grill lies and however it is turned, both buttons are in the picture, clear of every window and of the cards' buttons");
+    click(boardSvg.querySelector("[data-gmirror]"));ok(grill.f===true&&boardSvg.querySelector("[data-gmirror]").classList.contains("pressed"),"the mirror button on the grill turns it over, and stays dark while it is turned over");
     click(boardSvg.querySelector("[data-gmirror]"));ok(grill.f===false,"pressing it again turns it back");
     // a card's turn handle and mirror button
     grill={on:true,q:0,s:0,r:0,f:false};sel=0;refresh();
     const tp=board[0].perm,want=snapPerm(0,tp,120);
-    hd=boardSvg.querySelector('[data-turn="0"]');const [tx,ty]=centreOf(hd),[cgx,cgy]=cl(...SLOTS[0].g);
+    hd=boardSvg.querySelector('[data-turn="0"]');const [tx,ty]=centerOf(hd),[cgx,cgy]=cl(...SLOTS[0].g);
     fire("pointerdown",tx,ty,hd);[30,60,90,115].forEach(d=>fire("pointermove",...around(tx,ty,cgx,cgy,d),boardSvg));
     ok(board[0].perm===want&&$("count").textContent.startsWith("Nearest"),"dragging a card's turn handle 115 degrees previews the card one step round");
     fire("pointerup",...around(tx,ty,cgx,cgy,115),boardSvg);
     ok(board[0].perm===want&&drag===null,"letting go settles the card in its new orientation");
-    hd=boardSvg.querySelector('[data-turn="0"]');const [tx2,ty2]=centreOf(hd);fire("pointerdown",tx2,ty2,hd);fire("pointerup",tx2,ty2,hd);
+    hd=boardSvg.querySelector('[data-turn="0"]');const [tx2,ty2]=centerOf(hd);fire("pointerdown",tx2,ty2,hd);fire("pointerup",tx2,ty2,hd);
     ok(board[0].perm===snapPerm(0,want,120),"a click on a card's turn handle turns it one step");
     const pm=board[0].perm,P=PERMS[pm];
     click(boardSvg.querySelector('[data-mirror="0"]'));ok(board[0].perm===permIndex([P[0],P[2],P[1]]),"the mirror button turns the card over");
     click(boardSvg.querySelector('[data-mirror="0"]'));ok(board[0].perm===pm,"turning a card over twice returns it");
     // cards: drag from the tray, between slots and off the board
     board=[{hue:"R",perm:2},null,null,null,null,null];grill={on:true,q:0,s:0,r:0,f:false};refresh();
-    const yb=document.querySelector('.mini[data-card="Y"]'),[yx,yy]=centreOf(yb),[s1x,s1y]=cl(...SLOTS[1].g);
+    const yb=document.querySelector('.mini[data-card="Y"]'),[yx,yy]=centerOf(yb),[s1x,s1y]=cl(...SLOTS[1].g);
     fire("pointerdown",yx,yy,yb);fire("pointermove",yx+20,yy-20,document.body);fire("pointermove",s1x,s1y,document.body);
     ok(boardSvg.querySelector('.slot[data-slot="1"]').classList.contains("drop"),"a card dragged over a slot highlights it");
     fire("pointerup",s1x,s1y,document.body);
@@ -1046,28 +1258,66 @@ async function selfTest(){
     boardSvg.dispatchEvent(new KeyboardEvent("keydown",{key:"r",bubbles:true}));ok(grill.r===1,"R turns the grill");
     boardSvg.dispatchEvent(new KeyboardEvent("keydown",{key:"1",bubbles:true}));const kp=board[0].perm;
     boardSvg.dispatchEvent(new KeyboardEvent("keydown",{key:"t",bubbles:true}));ok(sel===0&&board[0].perm===snapPerm(0,kp,120),"keys 1-6 pick a slot and T turns its card");
-    $("gToggle").click();ok(!grill.on&&visible().length===0,"lifting the grill clears the scheme");$("gToggle").click();
     suppressClick=false; // a real click follows its drag at once; the synthetic drags above leave the guard set
+    // the grill and the gray center are pieces too: off to the tray and back
+    ok([...document.querySelectorAll(".toolbar button")].map(b=>b.id||b.dataset.tone).join()==="gCenter,white,gray,black,undo,cClear","the button row holds only Center, the three grill colors, Undo and Clear board");
+    grill={on:true,q:0,s:0,r:0,f:false};refresh();
+    const gp=trayPiece("grill");gp.click();
+    ok(!grill.on&&visible().length===0&&!boardSvg.querySelector("#grill")&&!gp.classList.contains("on"),"pressing the grill's spot in the tray takes the grill off, and the scheme empties");
+    gp.click();ok(grill.on&&gp.classList.contains("on"),"pressing it again lays the grill back");
+    const [fx,fy]=cl(0,-2*D),far=cl(0,-2*D+LIFT_AT+40);
+    fire("pointerdown",fx,fy,face());fire("pointermove",fx,fy+30,boardSvg);fire("pointermove",...far,boardSvg);
+    ok(drag&&drag.leaving&&$("count").textContent.startsWith("Let go")&&gp.classList.contains("drop"),"dragged well off the board, the grill fades and its tray spot lights up");
+    fire("pointerup",...far,boardSvg);
+    ok(!grill.on&&drag===null&&grill.q===0&&grill.s===0,"letting go there takes the grill off the board");
+    const [px,py]=centerOf(gp),[bx,by]=cl(...xy(1,1));
+    fire("pointerdown",px,py,gp);fire("pointermove",px+12,py-12,document.body);
+    ok(drag&&drag.type==="trayPiece"&&!ghost.hidden&&!grill.on,"the grill can be picked up from its tray spot");
+    fire("pointermove",bx,by,document.body);
+    ok(drag&&drag.type==="grill"&&grill.on&&grill.q===1&&grill.s===1&&ghost.hidden,"over the board it becomes the grill itself, under the pointer");
+    fire("pointerup",bx,by,document.body);
+    ok(grill.on&&grill.q===1&&grill.s===1&&drag===null,"letting go lays the grill there");
+    suppressClick=false;
+    const np=trayPiece("gray");np.click();
+    ok(!useGray&&[...WORLD.values()].every(e=>e.kind!=="gray")&&!np.classList.contains("on"),"pressing the gray center's spot takes it out: its six positions clear");
+    const [nx,ny]=centerOf(np),[ox,oy]=cl(0,0);
+    fire("pointerdown",nx,ny,np);fire("pointermove",nx+12,ny-12,document.body);fire("pointermove",ox+20,oy+30,document.body);
+    ok($("grayHome").classList.contains("drop"),"dragged over the board, its place in the middle lights up");
+    fire("pointerup",ox+20,oy+30,document.body);
+    ok(useGray&&[...WORLD.values()].filter(e=>e.kind==="gray").length===6,"letting go puts all six grays back");
+    grill.on=false;refresh();
+    fire("pointerdown",ox,oy,boardSvg.querySelector(".neutral polygon"));fire("pointermove",ox+10,oy,document.body);fire("pointermove",...away,document.body);fire("pointerup",...away,document.body);
+    ok(!useGray,"with the grill off, the gray center can be dragged off the board");
+    boardSvg.dispatchEvent(new KeyboardEvent("keydown",{key:"n",bubbles:true}));ok(useGray,"the N key puts it back");
+    // undo
+    board=[{hue:"R",perm:2},null,null,{hue:"BG",perm:2},null,null];grill={on:true,q:0,s:0,r:0,f:false};refresh();
+    $("cClear").click();const cleared=!board.some(Boolean)&&!$("undo").disabled;$("undo").click();
+    ok(cleared&&board[0]?.hue==="R"&&board[3]?.hue==="BG","Clear board empties the board, and Undo brings the cards back");
+    boardSvg.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true}));const slid=grill.s===1;
+    document.dispatchEvent(new KeyboardEvent("keydown",{key:"z",ctrlKey:true,bubbles:true}));
+    ok(slid&&grill.q===0&&grill.s===0,"Ctrl+Z takes back a grill move");
+    suppressClick=false;
     sel=1;refresh();document.querySelector('.mini[data-card="Y"]').click();ok(board[1]?.hue==="Y","pressing a tray card puts it in the picked slot");
     document.querySelector('.mini[data-card="R"]').click();ok(board[1]?.hue==="R"&&board.filter(c=>c&&c.hue==="R").length===1,"placing R again moves the one card, not a copy");
     keyHue=0;cycle={id:null,i:0};famClick("triad");useFamily("triad");ok(board.filter(Boolean).length===3,"Put on board places the three triad cards");
-    // grill colour, grey centre, phone strip
+    // grill color, gray center, phone strip
     grill={on:true,q:0,s:0,r:0,f:false};refresh();const hexBefore=sortedVisible().map(e=>e.hex).join();
-    document.querySelector('[data-tone="grey"]').click();
-    ok(tone==="grey"&&face().getAttribute("fill")===TONES.grey.fill&&sortedVisible().map(e=>e.hex).join()===hexBefore,"the grill colour changes the grill, not the scheme");
+    document.querySelector('[data-tone="gray"]').click();
+    ok(tone==="gray"&&face().getAttribute("fill")===TONES.gray.fill&&sortedVisible().map(e=>e.hex).join()===hexBefore,"the grill color changes the grill, not the scheme");
     document.querySelector('[data-tone="white"]').click();
-    $("useGrey").click();ok(!useGrey&&[...WORLD.values()].every(e=>e.kind!=="grey"),"taking out the grey centre clears its six positions");
-    $("useGrey").click();ok([...WORLD.values()].filter(e=>e.kind==="grey").length===6,"putting it back returns all six");
-    ok($("miniStrip").children.length===$("strip").children.length&&$("strip").children.length===visible().length,"the phone strip under the board shows the same colours as the scheme");
+    ok($("miniStrip").children.length===$("strip").children.length&&$("strip").children.length===visible().length,"the phone strip under the board shows the same colors as the scheme");
     // share link, TinEye, picture
-    board=[{hue:"G",perm:4},null,{hue:"P",perm:1},null,null,{hue:"Y",perm:0}];grill={on:true,q:2,s:-1,r:3,f:true};useGrey=false;tone="black";sel=5;keyHue=4;rho=SNAPS[7];refresh();
-    const enc=encodeState(),snap=()=>JSON.stringify([board,grill,useGrey,tone,sel,keyHue,Math.round(rho*100)/100]),want2=snap();
-    board=[null,null,null,null,null,null];grill={on:false,q:0,s:0,r:0,f:false};useGrey=true;tone="white";sel=0;keyHue=0;rho=0;
-    ok(decodeState("#"+enc)&&snap()===want2,"a share link restores the arrangement exactly");
-    decodeState("#cards=XX9,R2,R3,,,&grill=1,99,0,0,0");ok(board.filter(Boolean).length===1&&grill.q!==99,"a damaged share link is read safely");
-    useGrey=true;tone="white";board=[{hue:"R",perm:2},{hue:"Y",perm:2},{hue:"G",perm:2},{hue:"B",perm:2},{hue:"P",perm:2},{hue:"RO",perm:2}];grill={on:true,q:0,s:0,r:0,f:false};refresh();
+    board=[{hue:"G",perm:4},null,{hue:"P",perm:1},null,null,{hue:"Y",perm:0}];grill={on:true,q:2,s:-1,r:3,f:true};useGray=false;tone="black";sel=5;keyHue=4;rho=snaps()[7];HIDDEN=new Set(["anal","four"]);refresh();
+    const enc=encodeState(),snap=()=>JSON.stringify([board,grill,useGray,tone,sel,keyHue,Math.round(rho*100)/100,[...HIDDEN].sort()]),want2=snap();
+    board=[null,null,null,null,null,null];grill={on:false,q:0,s:0,r:0,f:false};useGray=true;tone="white";sel=0;keyHue=0;rho=0;HIDDEN=new Set();
+    ok(decodeState("#"+enc)&&snap()===want2,"a share link restores the arrangement exactly, with the marks that were taken off the disc");
+    decodeState("#cards=XX9,R2,R3,,,&grill=1,99,0,0,0");ok(board.filter(Boolean).length===1&&grill.q!==99&&HIDDEN.size===0,"a damaged share link is read safely");
+    applyArrangement({board:[{hue:"R",perm:2},null,null,null,null,null],grill:{on:true,q:0,s:0,r:0,f:false},rho:0,keyHue:0,useGrey:false,tone:"grey"});
+    ok(!useGray&&tone==="gray","a scheme kept before the spelling changed still opens the same");
+    drawWheel();
+    useGray=true;tone="white";board=[{hue:"R",perm:2},{hue:"Y",perm:2},{hue:"G",perm:2},{hue:"B",perm:2},{hue:"P",perm:2},{hue:"RO",perm:2}];grill={on:true,q:0,s:0,r:0,f:false};refresh();
     const te=$("tineye").href,mm=/^https:\/\/tineye\.com\/labs\/multicolr#colors=([0-9A-F,]+);weights=([\d,]+)$/.exec(te),cols=mm?mm[1].split(","):[],ws=mm?mm[2].split(",").map(Number):[];
-    ok(mm&&cols.length>=1&&cols.length<=5&&ws.length===cols.length&&ws.reduce((a,b)=>a+b,0)===100&&new Set(cols).size===cols.length,"the TinEye link sends up to five of the scheme's colours, weights adding to 100 ("+cols.length+" of "+visible().length+")");
+    ok(mm&&cols.length>=1&&cols.length<=5&&ws.length===cols.length&&ws.reduce((a,b)=>a+b,0)===100&&new Set(cols).size===cols.length,"the TinEye link sends up to five of the scheme's colors, weights adding to 100 ("+cols.length+" of "+visible().length+")");
     const pic=await schemePicture(sortedVisible());ok(pic.width===1200&&pic.height===630,"Save picture draws a 1200 x 630 scheme card");
     // kept schemes
     const n0=KEPT.length;$("keep").click();ok(KEPT.length===n0+1,"Keep adds a scheme"+(storeOK?"":" (storage blocked, kept in memory)"));
@@ -1075,9 +1325,20 @@ async function selfTest(){
     document.querySelector('[data-restore="0"]').click();
     ok(JSON.stringify(arrangement())===JSON.stringify(rec.arrangement),"Reopen restores the exact arrangement");
     KEPT.shift();saveKept();
+    // what the page says: turning a card over, spelling, credit
+    let swap=true;
+    for(let k=0;k<6;k++)for(let p=0;p<6;p++){const P=PERMS[p],a=cardCellsFor(k,{hue:"R",perm:p}),b=cardCellsFor(k,{hue:"R",perm:permIndex([P[0],P[2],P[1]])});
+      for(const e of a){const f=b.find(f=>f.q===e.q&&f.s===e.s);if(!f||f.x!==4-e.y||f.y!==4-e.x)swap=false;}}
+    ok(swap,"turning a card over swaps tint and shade at every place: each spot shows its light-for-dark partner, and the full color stays put");
+    const seen=document.body.cloneNode(true);seen.querySelectorAll("script,style,#selftest").forEach(n=>n.remove());
+    const words=[seen.textContent,document.title,...[...document.querySelectorAll("[title],[aria-label],meta[content]")].map(n=>["title","aria-label","content"].map(a=>n.getAttribute(a)||"").join(" "))].join(" ");
+    const british=words.match(/\b\w*(colour|grey|centre|licence|programme)\w*\b/gi);
+    ok(!british,"American spelling throughout, as in Miller's patents"+(british?": "+[...new Set(british)].join(", "):""));
+    ok(document.querySelectorAll('a[href="https://pdonz.gumroad.com/l/colorculler"]').length>=2&&document.querySelector('a[rel="license"]'),"Donahue's reconstruction is linked where it is credited, with its license");
   }catch(e){ok(false,"the self-test stopped: "+e.message);}
   ok(ERRORS.length===0,"no script errors"+(ERRORS.length?": "+ERRORS.join(" | "):""));
   clearTimeout(say.t);$("status").textContent="";
+  HIDDEN=new Set();GB={...GB_HOME};UNDO=[];lastState=null;
   applyArrangement(saved);drawWheel();refresh();TESTING=false;
   const el=$("selftest");el.style.display="block";
   el.textContent=(fails?fails+" FAILED":"ALL PASSED")+" · "+out.length+" checks · "+navigator.userAgent+"\n"+out.join("\n");
